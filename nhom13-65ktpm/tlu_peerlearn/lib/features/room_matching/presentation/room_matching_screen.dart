@@ -34,22 +34,35 @@ class _MatchScore extends StatelessWidget {
   Widget build(BuildContext context) {
     final safeScore = score.isFinite ? score.clamp(0.0, 1.0).toDouble() : 0.0;
     final theme = Theme.of(context);
+    final color = switch (label) {
+      'Thời gian' => const Color(0xFF4F46E5),
+      'Học thuật' => const Color(0xFF0F9B8E),
+      _ => const Color(0xFF7C5CE7),
+    };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: theme.colorScheme.secondary),
-          const SizedBox(width: 8),
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 9),
           SizedBox(
-            width: 82,
-            child: Text(label, style: theme.textTheme.bodySmall),
+            width: 88,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
           Expanded(
-            child: LinearProgressIndicator(
-              value: safeScore,
-              minHeight: 6,
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              child: LinearProgressIndicator(
+                value: safeScore,
+                minHeight: 7,
+                color: color,
+                backgroundColor: color.withValues(alpha: 0.12),
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -58,8 +71,60 @@ class _MatchScore extends StatelessWidget {
             child: Text(
               '${(safeScore * 100).round()}%',
               textAlign: TextAlign.end,
-              style: theme.textTheme.labelSmall,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _personInitials(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((part) => part.isNotEmpty);
+  if (parts.isEmpty) return '?';
+  final words = parts.toList();
+  if (words.length == 1) {
+    return words.first.characters.take(2).toString().toUpperCase();
+  }
+  return '${words.first.characters.first}${words.last.characters.first}'
+      .toUpperCase();
+}
+
+class _InfoBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _InfoBadge({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: color, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -413,8 +478,13 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        content: Text(message),
+      ),
+    );
   }
 
   @override
@@ -424,21 +494,38 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: const Color(0xFFF4F6FB),
         appBar: AppBar(
           title: const Text('Gợi ý kết nối & Phòng học'),
           bottom: const TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.center,
+            indicatorSize: TabBarIndicatorSize.label,
+            indicatorWeight: 3,
+            dividerColor: Color(0xFFE7EAF2),
+            labelColor: Color(0xFF4338A8),
+            unselectedLabelColor: Color(0xFF64748B),
+            labelStyle: TextStyle(fontWeight: FontWeight.w700),
             tabs: [
-              Tab(text: 'Gợi ý'),
-              Tab(text: 'Lời mời'),
-              Tab(text: 'Phòng học'),
+              Tab(
+                icon: Icon(Icons.auto_awesome_outlined, size: 18),
+                text: 'Gợi ý',
+              ),
+              Tab(icon: Icon(Icons.mail_outline, size: 18), text: 'Lời mời'),
+              Tab(
+                icon: Icon(Icons.meeting_room_outlined, size: 18),
+                text: 'Phòng học',
+              ),
             ],
           ),
           actions: [
             if (profileAsync.value != null)
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: 'Tham gia bằng mã phòng',
+                style: IconButton.styleFrom(
+                  foregroundColor: const Color(0xFF4338A8),
+                  backgroundColor: const Color(0xFFEDEBFF),
+                ),
                 onPressed: _isJoiningRoom
                     ? null
                     : () => _joinRoom(profileAsync.value!.id),
@@ -514,44 +601,112 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
       onRefresh: () => _refreshMatches(registration),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
-          DropdownButtonFormField<String>(
-            initialValue: registration.id,
-            decoration: const InputDecoration(labelText: 'Học phần'),
-            items: registrations.map((item) {
-              final label = [
-                if ((item.courseCode ?? '').isNotEmpty) item.courseCode!,
-                if ((item.courseName ?? '').isNotEmpty) item.courseName!,
-              ].join(' - ');
-              return DropdownMenuItem(
-                value: item.id,
-                child: Text(
-                  label.isEmpty ? item.courseId : label,
-                  overflow: TextOverflow.ellipsis,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tìm người học phù hợp',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              );
-            }).toList(),
-            onChanged: (id) {
-              if (id == null) return;
-              final next = registrations.firstWhere((item) => item.id == id);
-              _loadMatches(next);
-            },
+                const SizedBox(height: 4),
+                Text(
+                  'Kết nối dựa trên lịch rảnh, nền tảng học thuật và sức chứa.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
           Card(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: Color(0xFFE2E8F0)),
+            ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+              child: DropdownButtonFormField<String>(
+                initialValue: registration.id,
+                decoration: const InputDecoration(
+                  labelText: 'Học phần',
+                  prefixIcon: Icon(Icons.menu_book_outlined),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                ),
+                items: registrations.map((item) {
+                  final label = [
+                    if ((item.courseCode ?? '').isNotEmpty) item.courseCode!,
+                    if ((item.courseName ?? '').isNotEmpty) item.courseName!,
+                  ].join(' - ');
+                  return DropdownMenuItem(
+                    value: item.id,
+                    child: Text(
+                      label.isEmpty ? item.courseId : label,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: (id) {
+                  if (id == null) return;
+                  final next = registrations.firstWhere(
+                    (item) => item.id == id,
+                  );
+                  _loadMatches(next);
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            color: alreadyInCourseRoom
+                ? const Color(0xFFEAF7F4)
+                : const Color(0xFFEEF2FF),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: alreadyInCourseRoom
+                    ? const Color(0xFFBDE7DC)
+                    : const Color(0xFFDCE3FF),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  Icon(
-                    registration.role == 'mentor'
-                        ? Icons.school_outlined
-                        : Icons.person_outline,
-                    size: 20,
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      alreadyInCourseRoom
+                          ? Icons.check_circle_outline
+                          : registration.role == 'mentor'
+                          ? Icons.school_outlined
+                          : Icons.person_outline,
+                      size: 20,
+                      color: alreadyInCourseRoom
+                          ? const Color(0xFF0F8A72)
+                          : const Color(0xFF4F46E5),
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       registration.role == 'mentor'
@@ -662,21 +817,35 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                   final colorScheme = theme.colorScheme;
 
                   return Card(
+                    elevation: 1,
+                    color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 12),
+                    shadowColor: const Color(0xFF1E293B)
+                        .withValues(alpha: 0.06),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Row(
                             children: [
                               CircleAvatar(
-                                backgroundColor: colorScheme.primaryContainer,
-                                child: Icon(
-                                  match.role == 'mentor'
-                                      ? Icons.school_outlined
-                                      : Icons.person_outline,
-                                  color: colorScheme.onPrimaryContainer,
+                                radius: 23,
+                                backgroundColor: match.role == 'mentor'
+                                    ? const Color(0xFFEDEBFF)
+                                    : const Color(0xFFE5F5F2),
+                                child: Text(
+                                  _personInitials(match.fullName),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: match.role == 'mentor'
+                                        ? const Color(0xFF5546C7)
+                                        : const Color(0xFF087F70),
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -696,9 +865,16 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                                     const SizedBox(height: 2),
                                     Text(
                                       match.role == 'mentor'
-                                          ? 'Mentor'
-                                          : 'Mentee',
-                                      style: theme.textTheme.bodySmall,
+                                          ? 'MENTOR'
+                                          : 'MENTEE',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: match.role == 'mentor'
+                                                ? const Color(0xFF5546C7)
+                                                : const Color(0xFF087F70),
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.7,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -710,13 +886,16 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: colorScheme.primaryContainer,
+                                  color: const Color(0xFFEEF0FF),
                                   borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFDCDFFF),
+                                  ),
                                 ),
                                 child: Text(
                                   '${match.percentage}% phù hợp',
                                   style: theme.textTheme.labelLarge?.copyWith(
-                                    color: colorScheme.onPrimaryContainer,
+                                    color: const Color(0xFF4338A8),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -729,7 +908,7 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                               Icon(
                                 Icons.menu_book_outlined,
                                 size: 17,
-                                color: colorScheme.secondary,
+                                color: const Color(0xFF64748B),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -744,7 +923,14 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
+                          Divider(
+                            height: 1,
+                            color: colorScheme.outlineVariant.withValues(
+                              alpha: 0.65,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           _MatchScore(
                             label: 'Thời gian',
                             score: match.timeScore,
@@ -832,10 +1018,67 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
     final invitationAsync = ref.watch(myInvitationsProvider(userId));
     return invitationAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text('Lỗi tải lời mời: $error')),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 36),
+              const SizedBox(height: 10),
+              Text(
+                'Không thể tải lời mời: $error',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => ref.invalidate(myInvitationsProvider(userId)),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Thử lại'),
+              ),
+            ],
+          ),
+        ),
+      ),
       data: (invitations) {
         if (invitations.isEmpty) {
-          return const Center(child: Text('Chưa có lời mời nào'));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF0FF),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Icon(
+                      Icons.mark_email_unread_outlined,
+                      color: Color(0xFF5546C7),
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Chưa có lời mời nào',
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Lời mời và yêu cầu tham gia sẽ hiển thị tại đây.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         final userIds = invitations
             .expand((i) => [i.senderId, i.receiverId])
@@ -846,7 +1089,8 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
           builder: (context, nameSnap) {
             final names = nameSnap.data ?? const {};
             return ListView(
-              padding: const EdgeInsets.all(16),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: invitations.map((invitation) {
                 final isIncoming = invitation.receiverId == userId;
                 final targetId = isIncoming
@@ -861,14 +1105,25 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                   _ => invitation.status,
                 };
                 final statusColor = switch (invitation.status) {
-                  'pending' => Colors.orange,
-                  'accepted' => Colors.green,
-                  'rejected' => Colors.red,
-                  _ => Colors.grey,
+                  'pending' => const Color(0xFFB76A12),
+                  'accepted' => const Color(0xFF0F8A72),
+                  'rejected' => const Color(0xFFBE4455),
+                  _ => const Color(0xFF64748B),
                 };
                 return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
+                  elevation: 1,
+                  color: Colors.white,
+                  shadowColor: const Color(0xFF1E293B).withValues(alpha: 0.05),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
                   child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     leading: CircleAvatar(
                       backgroundColor: statusColor.withValues(alpha: 0.15),
                       child: Icon(
@@ -970,68 +1225,218 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
     final roomsAsync = ref.watch(myRoomsProvider(userId));
     return roomsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => Center(child: Text('Lỗi tải phòng học: $error')),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 36),
+              const SizedBox(height: 10),
+              Text(
+                'Không thể tải phòng học: $error',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => ref.invalidate(myRoomsProvider(userId)),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Thử lại'),
+              ),
+            ],
+          ),
+        ),
+      ),
       data: (rooms) {
-        if (rooms.isEmpty) {
-          return const Center(child: Text('Bạn chưa tham gia phòng học nào'));
-        }
         return RefreshIndicator(
-          onRefresh: () async => ref.invalidate(myRoomsProvider(userId)),
+          onRefresh: () async {
+            ref.invalidate(myRoomsProvider(userId));
+            try {
+              await ref.read(myRoomsProvider(userId).future);
+            } catch (_) {
+              // The provider exposes the refreshed error state.
+            }
+          },
           child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: rooms.map((room) {
-              const palette = [
-                Color(0xFF1976D2),
-                Color(0xFF3949AB),
-                Color(0xFF00897B),
-                Color(0xFF2E7D32),
-                Color(0xFFEF6C00),
-                Color(0xFF7B1FA2),
-              ];
-              final roomColor =
-                  _roomColors[room.id] ??
-                  palette[room.id.hashCode.abs() % palette.length];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: roomColor.withValues(alpha: 0.15),
-                    child: Icon(Icons.meeting_room_outlined, color: roomColor),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Phòng học của bạn',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      rooms.isEmpty
+                          ? 'Các phòng bạn đã tham gia sẽ xuất hiện tại đây.'
+                          : 'Mở phòng để tiếp tục học cùng nhóm của bạn.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (rooms.isEmpty)
+                Card(
+                  elevation: 0,
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
                   ),
-                  title: Text(
-                    room.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
+                          width: 58,
+                          height: 58,
                           decoration: BoxDecoration(
-                            color: roomColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            color: const Color(0xFFEEF0FF),
+                            borderRadius: BorderRadius.circular(18),
                           ),
-                          child: Text(
-                            'Mã phòng: ${room.roomCode}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: roomColor,
-                            ),
+                          child: const Icon(
+                            Icons.meeting_room_outlined,
+                            color: Color(0xFF5546C7),
+                            size: 28,
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'Bạn chưa tham gia phòng học nào',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Tham gia bằng mã phòng hoặc gửi yêu cầu từ mục Gợi ý.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openRoom(room),
-                ),
-              );
-            }).toList(),
+                )
+              else
+                ...rooms.map((room) {
+                  const palette = [
+                    Color(0xFF4F46E5),
+                    Color(0xFF0F9B8E),
+                    Color(0xFF7C5CE7),
+                    Color(0xFFCA7A24),
+                  ];
+                  final roomColor =
+                      _roomColors[room.id] ??
+                      palette[room.id.hashCode.abs() % palette.length];
+                  final isMentor = room.mentorId == userId;
+                  return Card(
+                    elevation: 1,
+                    color: Colors.white,
+                    shadowColor: const Color(0xFF1E293B)
+                        .withValues(alpha: 0.06),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    child: InkWell(
+                      onTap: () => _openRoom(room),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: roomColor.withValues(alpha: 0.11),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                Icons.meeting_room_outlined,
+                                color: roomColor,
+                                size: 24,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    room.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      _InfoBadge(
+                                        icon: Icons.key_outlined,
+                                        label: room.roomCode,
+                                        color: roomColor,
+                                      ),
+                                      _InfoBadge(
+                                        icon: room.isOpen
+                                            ? Icons.lock_open_outlined
+                                            : Icons.lock_outline,
+                                        label: room.isOpen
+                                            ? 'Đang mở'
+                                            : 'Đã đóng',
+                                        color: room.isOpen
+                                            ? const Color(0xFF0F8A72)
+                                            : const Color(0xFF64748B),
+                                      ),
+                                      _InfoBadge(
+                                        icon: isMentor
+                                            ? Icons.school_outlined
+                                            : Icons.person_outline,
+                                        label: isMentor ? 'Mentor' : 'Mentee',
+                                        color: isMentor
+                                            ? const Color(0xFF5546C7)
+                                            : const Color(0xFF087F70),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 16,
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+            ],
           ),
         );
       },

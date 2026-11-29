@@ -65,11 +65,26 @@ class _StudyRoomDetailScreenState extends ConsumerState<StudyRoomDetailScreen>
   Widget _buildRoomTabs(StudyRoom room, String? userId) {
     final isMentor = room.mentorId == userId;
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FB),
       appBar: AppBar(
         title: Text(room.name),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
+          tabAlignment: TabAlignment.center,
+          indicatorSize: TabBarIndicatorSize.tab,
+          indicator: BoxDecoration(
+            color: const Color(0xFFEDEBFF),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          indicatorPadding: const EdgeInsets.symmetric(
+            vertical: 6,
+            horizontal: 3,
+          ),
+          labelColor: const Color(0xFF4338A8),
+          unselectedLabelColor: const Color(0xFF64748B),
+          labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+          dividerColor: const Color(0xFFE7EAF2),
           tabs: const [
             Tab(text: 'Tổng quan / Thành viên'),
             Tab(text: 'Tài liệu'),
@@ -140,6 +155,56 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
   }
 }
 
+class _RoomStatusBadge extends StatelessWidget {
+  final bool isOpen;
+
+  const _RoomStatusBadge({required this.isOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isOpen
+        ? const Color(0xFF0F8A72)
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isOpen ? Icons.circle : Icons.circle_outlined,
+            size: 9,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            isOpen ? 'Đang mở' : 'Đã đóng',
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: color, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _memberInitials(String? fullName, String fallbackId) {
+  final parts = (fullName ?? '').trim().split(RegExp(r'\s+'));
+  final words = parts.where((part) => part.isNotEmpty).toList();
+  if (words.isEmpty) {
+    return fallbackId.characters.take(2).toString().toUpperCase();
+  }
+  if (words.length == 1) {
+    return words.first.characters.take(2).toString().toUpperCase();
+  }
+  return '${words.first.characters.first}${words.last.characters.first}'
+      .toUpperCase();
+}
+
 class _RoomOverview extends ConsumerWidget {
   final StudyRoom room;
   final String? currentUserId;
@@ -176,76 +241,126 @@ class _RoomOverview extends ConsumerWidget {
           onRefresh: () => _refreshMembers(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
             children: [
               Card(
+                elevation: 1,
+                shadowColor: const Color(0xFF1E293B).withValues(alpha: 0.06),
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        room.name,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 8),
-                      Chip(
-                        avatar: Icon(
-                          room.isOpen ? Icons.lock_open : Icons.lock_outline,
-                          size: 18,
-                        ),
-                        label: Text(room.isOpen ? 'Đang mở' : 'Đã đóng'),
-                        backgroundColor: room.isOpen
-                            ? Theme.of(context).colorScheme.secondaryContainer
-                            : Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            room.name,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          _RoomStatusBadge(isOpen: room.isOpen),
+                        ],
                       ),
                       if ((room.description ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(room.description!),
+                        const SizedBox(height: 10),
+                        Text(
+                          room.description!,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
                       ],
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(Icons.vpn_key_outlined, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: SelectableText(
-                              'Room Code: ${room.roomCode}',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 11, 8, 11),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F6FF),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE1E5FF)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.key_outlined,
+                              size: 18,
+                              color: Color(0xFF5546C7),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: 'Sao chép Room Code',
-                            icon: const Icon(Icons.copy),
-                            onPressed: () async {
-                              try {
-                                await Clipboard.setData(
-                                  ClipboardData(text: room.roomCode),
-                                );
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Đã sao chép Room Code'),
-                                    ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'ROOM CODE',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: const Color(0xFF64748B),
+                                          letterSpacing: 0.8,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  SelectableText(
+                                    room.roomCode,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: const Color(0xFF37308A),
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.4,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: 'Sao chép Room Code',
+                              icon: const Icon(Icons.copy),
+                              style: IconButton.styleFrom(
+                                foregroundColor: const Color(0xFF4338A8),
+                                backgroundColor: Colors.white,
+                              ),
+                              onPressed: () async {
+                                try {
+                                  await Clipboard.setData(
+                                    ClipboardData(text: room.roomCode),
                                   );
-                                }
-                              } catch (error) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Không thể sao chép mã phòng: $error',
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Đã sao chép Room Code'),
                                       ),
-                                    ),
-                                  );
+                                    );
+                                  }
+                                } catch (error) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Không thể sao chép mã phòng: $error',
+                                        ),
+                                      ),
+                                    );
+                                  }
                                 }
-                              }
-                            },
-                          ),
-                        ],
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -255,7 +370,7 @@ class _RoomOverview extends ConsumerWidget {
                   mentees.any((member) => member.userId == currentUserId))
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton.icon(
+                  child: FilledButton.tonalIcon(
                     onPressed: () => _leaveRoom(context, ref),
                     icon: const Icon(Icons.logout),
                     label: const Text('Rời phòng'),
@@ -264,7 +379,8 @@ class _RoomOverview extends ConsumerWidget {
               const SizedBox(height: 16),
               Text(
                 'Mentor phụ trách',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               if (mentors.isEmpty)
@@ -283,13 +399,14 @@ class _RoomOverview extends ConsumerWidget {
                     onRemove: () {},
                   ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Học viên (${mentees.length})',
-                      style: Theme.of(context).textTheme.titleMedium,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (currentUserId == room.mentorId && room.isOpen)
@@ -300,7 +417,7 @@ class _RoomOverview extends ConsumerWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               if (mentees.isEmpty)
                 const Card(
                   child: ListTile(title: Text('Chưa có học viên nào')),
@@ -670,62 +787,69 @@ class _MemberTile extends StatelessWidget {
     final isMentor = member.role == 'mentor';
     final colorScheme = Theme.of(context).colorScheme;
     return Card(
-      color: isCurrentUser
-          ? colorScheme.primaryContainer.withValues(alpha: 0.35)
-          : null,
-      shape: isCurrentUser
-          ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: colorScheme.primary, width: 1.5),
-            )
-          : null,
+      elevation: 1,
+      shadowColor: const Color(0xFF1E293B).withValues(alpha: 0.04),
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: isCurrentUser
+              ? colorScheme.primary.withValues(alpha: 0.35)
+              : const Color(0xFFE2E8F0),
+        ),
+      ),
+      color: isCurrentUser ? const Color(0xFFF7F7FF) : Colors.white,
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         leading: CircleAvatar(
+          radius: 22,
           backgroundColor: isMentor
-              ? colorScheme.primaryContainer
-              : colorScheme.secondaryContainer,
-          child: Icon(
-            isMentor ? Icons.school_outlined : Icons.person,
-            color: isMentor
-                ? colorScheme.onPrimaryContainer
-                : colorScheme.onSecondaryContainer,
+              ? const Color(0xFFEDEBFF)
+              : const Color(0xFFE5F5F2),
+          child: Text(
+            _memberInitials(member.fullName, member.userId),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: isMentor
+                  ? const Color(0xFF5546C7)
+                  : const Color(0xFF087F70),
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
-        title: Row(
+        title: Wrap(
+          spacing: 7,
+          runSpacing: 5,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Flexible(
-              child: Text(
-                member.fullName ?? member.userId,
-                style: isCurrentUser
-                    ? const TextStyle(fontWeight: FontWeight.bold)
-                    : null,
-              ),
+            Text(
+              member.fullName ?? member.userId,
+              style: isCurrentUser
+                  ? const TextStyle(fontWeight: FontWeight.bold)
+                  : null,
             ),
-            if (isCurrentUser) ...[
-              const SizedBox(width: 6),
+            if (isCurrentUser)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: colorScheme.primary,
+                  color: const Color(0xFFEDEBFF),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
+                child: const Text(
                   'Bạn',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.onPrimary,
+                    color: Color(0xFF4338A8),
                   ),
                 ),
               ),
-            ],
-            const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: isMentor
-                    ? colorScheme.primaryContainer
-                    : colorScheme.secondaryContainer,
+                    ? const Color(0xFFEDEBFF)
+                    : const Color(0xFFE5F5F2),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -733,8 +857,8 @@ class _MemberTile extends StatelessWidget {
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: isMentor
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSecondaryContainer,
+                      ? const Color(0xFF5546C7)
+                      : const Color(0xFF087F70),
                 ),
               ),
             ),
