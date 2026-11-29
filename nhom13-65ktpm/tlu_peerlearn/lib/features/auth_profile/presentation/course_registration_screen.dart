@@ -232,7 +232,7 @@ class _CourseRegistrationScreenState
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.textDark
+                            ? AppColors.inkDark
                             : tileColor.withValues(alpha: 0.35),
                         width: isSelected ? 2 : 1,
                       ),
@@ -279,7 +279,7 @@ class _CourseRegistrationScreenState
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : AppColors.textDark,
+                            color: isSelected ? Colors.white : AppColors.inkDark,
                           ),
                         ),
                       ],
