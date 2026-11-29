@@ -208,7 +208,7 @@ class _CourseRegistrationScreenState
                 crossAxisCount: 2,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.85,
+                childAspectRatio: 1.35,
               ),
               itemCount: courses.length,
               itemBuilder: (context, index) {

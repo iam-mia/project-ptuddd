@@ -193,7 +193,7 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
                 segments: const [
                   ButtonSegment<String>(
                     value: 'quiz',
-                    label: Text('Trắc nghiệm (Quiz)'),
+                    label: Text('Quiz'),
                     icon: Icon(Icons.quiz_outlined),
                   ),
                   ButtonSegment<String>(
@@ -262,9 +262,9 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
                     isExpanded: true,
                     value: _difficulty,
                     items: const [
-                      DropdownMenuItem(value: 'basic', child: Text('Cơ bản (Nhận biết & Thông hiểu)')),
-                      DropdownMenuItem(value: 'medium', child: Text('Trung bình (Vận dụng)')),
-                      DropdownMenuItem(value: 'advanced', child: Text('Nâng cao (Vận dụng cao)')),
+                      DropdownMenuItem(value: 'basic', child: Text('Cơ bản')),
+                      DropdownMenuItem(value: 'medium', child: Text('Trung bình')),
+                      DropdownMenuItem(value: 'advanced', child: Text('Nâng cao')),
                     ],
                     onChanged: (val) => setState(() => _difficulty = val!),
                   ),

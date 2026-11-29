@@ -512,45 +512,64 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                 Text('Chưa có ảnh minh chứng nào.', style: TextStyle(color: Colors.grey.shade600))
               else
                 Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.green.shade100,
-                      child: Icon(Icons.verified_rounded, color: Colors.green.shade800),
-                    ),
-                    title: Row(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade100,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Đã tải lên',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green.shade800,
-                            ),
+                        CircleAvatar(
+                          backgroundColor: Colors.green.shade100,
+                          child: Icon(
+                            Icons.verified_rounded,
+                            color: Colors.green.shade800,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            _evidences.first.caption ?? 'Ảnh minh chứng buổi học',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                            overflow: TextOverflow.ellipsis,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _evidences.first.caption ??
+                                    'Ảnh minh chứng buổi học',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.shade100,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  'Đã tải lên',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green.shade800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.download_rounded, size: 18),
+                          label: const Text('Tải xuống'),
+                          onPressed: () => downloadFileFromUrl(
+                            url: _evidences.first.imageUrl,
+                            fileName:
+                                '${_evidences.first.caption ?? 'minh_chung'}.jpg',
                           ),
                         ),
                       ],
-                    ),
-                    trailing: OutlinedButton.icon(
-                      icon: const Icon(Icons.download_rounded, size: 18),
-                      label: const Text('Tải xuống'),
-                      onPressed: () => downloadFileFromUrl(
-                        url: _evidences.first.imageUrl,
-                        fileName: '${_evidences.first.caption ?? 'minh_chung'}.jpg',
-                      ),
                     ),
                   ),
                 ),

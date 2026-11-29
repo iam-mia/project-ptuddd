@@ -180,7 +180,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               crossAxisCount: cols,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: cols == 6 ? 1.45 : (cols == 3 ? 1.9 : 1.7),
+              childAspectRatio: cols == 6 ? 1.15 : (cols == 3 ? 1.55 : 1.35),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: statCards,

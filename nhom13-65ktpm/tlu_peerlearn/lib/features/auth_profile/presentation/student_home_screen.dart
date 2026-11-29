@@ -169,7 +169,7 @@ class StudentHomeScreen extends ConsumerWidget {
             GridView(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 340,
-                mainAxisExtent: 128,
+                mainAxisExtent: 168,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
@@ -236,7 +236,7 @@ class StudentHomeScreen extends ConsumerWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 260,
-                          mainAxisExtent: 175,
+                          mainAxisExtent: 200,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
                         ),

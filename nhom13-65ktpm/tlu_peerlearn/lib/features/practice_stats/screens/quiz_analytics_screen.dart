@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/gradient_header_banner.dart';
 import '../../../core/widgets/responsive_container.dart';
@@ -50,12 +52,16 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
   Future<void> _loadAnalytics() async {
     setState(() => _isLoading = true);
     final service = ref.read(practiceServiceProvider);
-    final questions = widget.initialQuestions ??
+    final questions =
+        widget.initialQuestions ??
         await service.fetchQuizQuestions(widget.quizId);
     final summary = await service.fetchQuizAnalytics(widget.quizId, questions);
 
     final Map<String, String> names = {};
-    final userIds = summary.recentAttempts.map((a) => a.userId).toSet().toList();
+    final userIds = summary.recentAttempts
+        .map((a) => a.userId)
+        .toSet()
+        .toList();
     if (userIds.isNotEmpty) {
       for (final table in ['ck_profiles', 'profiles']) {
         try {
@@ -107,9 +113,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
     final summary = _summary!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Thống kê: ${widget.generatedSet.title}'),
-      ),
+      appBar: AppBar(title: Text('Thống kê: ${widget.generatedSet.title}')),
       body: SingleChildScrollView(
         child: ResponsiveContainer(
           maxWidth: 820,
@@ -127,9 +131,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
               // Overview statistics (PRA-03)
               Text(
                 'Tổng quan kết quả phòng',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
+                style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
@@ -139,7 +141,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.25,
+                childAspectRatio: 0.72,
                 children: [
                   _MetricCard(
                     label: 'Mentee đã làm',
@@ -172,9 +174,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
               const SizedBox(height: 18),
               Text(
                 'Huy hiệu đạt được',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
+                style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
@@ -232,9 +232,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                           children: [
                             Text(
                               'Phân bố mức điểm',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             Container(
@@ -262,9 +260,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                         const SizedBox(height: 24),
                         Text(
                           'Điểm sau cùng của từng học viên ($doneCount)',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
@@ -274,19 +270,23 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                               final color = a.score >= 8.0
                                   ? Colors.green
                                   : (a.score >= 5.0
-                                      ? Colors.orange
-                                      : Colors.red);
+                                        ? Colors.orange
+                                        : Colors.red);
                               return ListTile(
                                 leading: CircleAvatar(
-                                  backgroundColor:
-                                      color.withValues(alpha: 0.15),
-                                  child: Icon(Icons.person_outline,
-                                      color: color),
+                                  backgroundColor: color.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    color: color,
+                                  ),
                                 ),
                                 title: Text(
                                   _userNames[a.userId] ?? 'Học viên',
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w600),
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 subtitle: Text(
                                   'Nộp lúc: ${a.submittedAt.hour.toString().padLeft(2, '0')}:${a.submittedAt.minute.toString().padLeft(2, '0')} ${a.submittedAt.day}/${a.submittedAt.month}',
@@ -323,9 +323,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
               // Per-question accuracy rate
               Text(
                 'Tỷ lệ trả lời đúng theo từng câu hỏi',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
+                style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
@@ -348,7 +346,9 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                       side: BorderSide(
-                        color: isWeak ? Colors.red.shade300 : Colors.grey.shade300,
+                        color: isWeak
+                            ? Colors.red.shade300
+                            : Colors.grey.shade300,
                       ),
                     ),
                     child: Padding(
@@ -364,13 +364,19 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                                   'Câu ${idx + 1}: ${stat.questionText}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               if (isWeak)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.red.shade100,
                                     borderRadius: BorderRadius.circular(6),
@@ -393,7 +399,11 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                                 child: LinearProgressIndicator(
                                   value: stat.correctRate,
                                   backgroundColor: Colors.grey.shade200,
-                                  color: isWeak ? Colors.red : (percent >= 80 ? Colors.green : Colors.orange),
+                                  color: isWeak
+                                      ? Colors.red
+                                      : (percent >= 80
+                                            ? Colors.green
+                                            : Colors.orange),
                                   minHeight: 8,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
@@ -404,7 +414,9 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
-                                  color: isWeak ? Colors.red : Colors.grey.shade800,
+                                  color: isWeak
+                                      ? Colors.red
+                                      : Colors.grey.shade800,
                                 ),
                               ),
                             ],
@@ -421,9 +433,7 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
               if (summary.recentAttempts.isNotEmpty) ...[
                 Text(
                   'Lịch sử các lượt nộp bài gần đây',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
+                  style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -432,12 +442,16 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                     child: ListTile(
                       dense: true,
                       leading: CircleAvatar(
-                        backgroundColor: attempt.score >= 7 ? Colors.green.shade100 : Colors.orange.shade100,
+                        backgroundColor: attempt.score >= 7
+                            ? Colors.green.shade100
+                            : Colors.orange.shade100,
                         child: Text(
                           attempt.score.toStringAsFixed(0),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: attempt.score >= 7 ? Colors.green.shade900 : Colors.orange.shade900,
+                            color: attempt.score >= 7
+                                ? Colors.green.shade900
+                                : Colors.orange.shade900,
                           ),
                         ),
                       ),
@@ -482,7 +496,11 @@ class _MetricCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               value,
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -499,7 +517,6 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
-
 class _ScoreDistributionCard extends StatelessWidget {
   final List<QuizAttempt> attempts;
 
@@ -510,8 +527,9 @@ class _ScoreDistributionCard extends StatelessWidget {
     final total = attempts.length;
     final excellent = attempts.where((a) => a.score >= 8.0).length;
     final good = attempts.where((a) => a.score >= 6.5 && a.score < 8.0).length;
-    final average =
-        attempts.where((a) => a.score >= 5.0 && a.score < 6.5).length;
+    final average = attempts
+        .where((a) => a.score >= 5.0 && a.score < 6.5)
+        .length;
     final weak = attempts.where((a) => a.score < 5.0).length;
 
     final buckets = [
@@ -564,9 +582,7 @@ class _ScoreDistributionCard extends StatelessWidget {
                           width: 28,
                           height: barHeight,
                           decoration: BoxDecoration(
-                            color: count == 0
-                                ? Colors.grey.shade200
-                                : color,
+                            color: count == 0 ? Colors.grey.shade200 : color,
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),
@@ -623,8 +639,9 @@ class _ScoreDistributionCard extends StatelessWidget {
                       final fullLabel = b.$2;
                       final count = b.$3;
                       final color = b.$4;
-                      final pct =
-                          total == 0 ? 0 : ((count / total) * 100).round();
+                      final pct = total == 0
+                          ? 0
+                          : ((count / total) * 100).round();
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
@@ -679,11 +696,7 @@ class _ScoreDistributionCard extends StatelessWidget {
           );
         }
         return Column(
-          children: [
-            columnChart,
-            const SizedBox(height: 12),
-            pieChart,
-          ],
+          children: [columnChart, const SizedBox(height: 12), pieChart],
         );
       },
     );
@@ -701,11 +714,7 @@ class _PieChartPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2;
     if (total <= 0) {
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()..color = Colors.grey.shade200,
-      );
+      canvas.drawCircle(center, radius, Paint()..color = Colors.grey.shade200);
       return;
     }
 
@@ -723,11 +732,7 @@ class _PieChartPainter extends CustomPainter {
       startAngle += sweep;
     }
     // Center white hole for clean donut-pie look
-    canvas.drawCircle(
-      center,
-      radius * 0.45,
-      Paint()..color = Colors.white,
-    );
+    canvas.drawCircle(center, radius * 0.45, Paint()..color = Colors.white);
   }
 
   @override

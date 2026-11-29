@@ -323,7 +323,9 @@ class _RoomDocumentsTabState extends ConsumerState<RoomDocumentsTab> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Đã chọn ${_selectedForAi.length}/2 tài liệu',
+                      'Đã chọn ${_selectedForAi.length}/2',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.amber.shade900,
