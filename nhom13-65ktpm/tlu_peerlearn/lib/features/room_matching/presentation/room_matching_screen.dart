@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/widgets/responsive_container.dart';
+import '../../../core/widgets/study_room_card.dart';
 import '../../auth_profile/data/auth_repository.dart';
 import '../../auth_profile/data/registration_repository.dart';
 import '../../auth_profile/domain/program_registration.dart';
@@ -760,61 +761,11 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: rooms
-                .map((room) {
-                  const palette = [
-                    Color(0xFF1976D2),
-                    Color(0xFF3949AB),
-                    Color(0xFF00897B),
-                    Color(0xFF2E7D32),
-                    Color(0xFFEF6C00),
-                    Color(0xFF7B1FA2),
-                  ];
-                  final roomColor = _roomColors[room.id] ??
-                      palette[room.id.hashCode.abs() % palette.length];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: roomColor.withValues(alpha: 0.15),
-                        child: Icon(
-                          Icons.meeting_room_outlined,
-                          color: roomColor,
-                        ),
-                      ),
-                      title: Text(
-                        room.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: roomColor.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'Mã phòng: ${room.roomCode}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: roomColor,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
+                .map((room) => StudyRoomCard(
+                      room: room,
+                      customColor: _roomColors[room.id],
                       onTap: () => _openRoom(room),
-                    ),
-                  );
-                })
+                    ))
                 .toList(),
           ),
         );

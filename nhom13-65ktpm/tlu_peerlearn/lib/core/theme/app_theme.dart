@@ -3,8 +3,16 @@ import 'package:flutter/material.dart';
 class AppTheme {
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0D47A1), // TLU Blue
+      seedColor: const Color(0xFF1D4ED8), // TLU Cobalt Blue
       brightness: Brightness.light,
+    ).copyWith(
+      primary: const Color(0xFF1D4ED8),
+      secondary: const Color(0xFF1D4ED8),
+      primaryContainer: const Color(0xFFDBEAFE),
+      onPrimaryContainer: const Color(0xFF1E3A8A),
+      secondaryContainer: const Color(0xFFEFF6FF),
+      onSecondaryContainer: const Color(0xFF1D4ED8),
+      surface: Colors.white,
     );
 
     return ThemeData(
@@ -30,6 +38,13 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(color: Colors.grey.shade200),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

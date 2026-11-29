@@ -104,7 +104,7 @@ class _CreateSessionDialogState extends State<CreateSessionDialog> {
       title: Text(
         widget.initialSession != null
             ? 'Chỉnh sửa buổi học'
-            : 'Lên lịch buổi học mới (SES-01)',
+            : 'Lên lịch buổi học mới',
       ),
       content: SingleChildScrollView(
         child: Form(

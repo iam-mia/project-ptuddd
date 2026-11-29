@@ -166,30 +166,8 @@ class _CourseRegistrationScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_editingRegistrationId != null) ...[
-            Card(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.edit_note, size: 20),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Đang chỉnh sửa học phần đã đăng ký',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _cancelEditing,
-                      child: const Text('Hủy sửa'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+          if (_editingRegistrationId != null)
+            const SizedBox.shrink(),
           ],
           coursesAsync.when(
             data: (courses) => DropdownButtonFormField<String>(

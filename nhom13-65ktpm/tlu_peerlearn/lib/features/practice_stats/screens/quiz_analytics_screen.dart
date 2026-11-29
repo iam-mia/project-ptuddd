@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -130,10 +131,18 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                 childAspectRatio: 1.25,
                 children: [
                   _MetricCard(
-                    label: 'Lượt nộp',
-                    value: '${summary.totalAttempts}',
-                    icon: Icons.assignment_turned_in_outlined,
-                    color: Colors.blue,
+                    label: 'Mentee đã làm',
+                    value: () {
+                      final done = summary.recentAttempts
+                          .map((a) => a.userId)
+                          .toSet()
+                          .length;
+                      return _totalRoomMentees > 0
+                          ? '$done/$_totalRoomMentees'
+                          : '$done';
+                    }(),
+                    icon: Icons.people_outline_rounded,
+                    color: const Color(0xFF1D4ED8),
                   ),
                   _MetricCard(
                     label: 'Điểm trung bình',
@@ -458,64 +467,222 @@ class _ScoreDistributionCard extends StatelessWidget {
     final weak = attempts.where((a) => a.score < 5.0).length;
 
     final buckets = [
-      ('Giỏi (8.0 - 10)', excellent, Colors.green),
-      ('Khá (6.5 - 7.9)', good, Colors.blue),
-      ('Trung bình (5.0 - 6.4)', average, Colors.orange),
-      ('Cần cố gắng (< 5.0)', weak, Colors.red),
+      ('Giỏi\n(8-10)', 'Giỏi (8.0 - 10)', excellent, Colors.green),
+      ('Khá\n(6.5-7.9)', 'Khá (6.5 - 7.9)', good, const Color(0xFF1D4ED8)),
+      ('TB\n(5-6.4)', 'Trung bình (5.0 - 6.4)', average, Colors.orange),
+      ('Yếu\n(<5.0)', 'Cần cố gắng (< 5.0)', weak, Colors.red),
     ];
 
-    return Card(
+    final maxCount = buckets.fold<int>(
+      1,
+      (prev, b) => b.$3 > prev ? b.$3 : prev,
+    );
+
+    final columnChart = Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          children: buckets.map((b) {
-            final label = b.$1;
-            final count = b.$2;
-            final color = b.$3;
-            final ratio = total == 0 ? 0.0 : count / total;
-            final pct = (ratio * 100).round();
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Biểu đồ cột (Số lượng)',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 160,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: buckets.map((b) {
+                  final shortLabel = b.$1;
+                  final count = b.$3;
+                  final color = b.$4;
+                  final barHeight = count == 0 ? 4.0 : (count / maxCount) * 105;
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                  return Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$count',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: color,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '$count người ($pct%)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: color,
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 28,
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: count == 0
+                                ? Colors.grey.shade200
+                                : color,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: ratio,
-                      minHeight: 10,
-                      backgroundColor: Colors.grey.shade200,
-                      valueColor: AlwaysStoppedAnimation<Color>(color),
+                        const SizedBox(height: 8),
+                        Text(
+                          shortLabel,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
-            );
-          }).toList(),
+            ),
+          ],
         ),
       ),
     );
+
+    final pieChart = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Biểu đồ tròn (Tỉ lệ %)',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: CustomPaint(
+                    painter: _PieChartPainter(
+                      values: buckets
+                          .map((b) => (b.$3.toDouble(), b.$4))
+                          .toList(),
+                      total: total.toDouble(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: buckets.map((b) {
+                      final fullLabel = b.$2;
+                      final count = b.$3;
+                      final color = b.$4;
+                      final pct =
+                          total == 0 ? 0 : ((count / total) * 100).round();
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                fullLabel,
+                                style: const TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Text(
+                              '$pct%',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 680) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: columnChart),
+              const SizedBox(width: 12),
+              Expanded(child: pieChart),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            columnChart,
+            const SizedBox(height: 12),
+            pieChart,
+          ],
+        );
+      },
+    );
   }
+}
+
+class _PieChartPainter extends CustomPainter {
+  final List<(double, Color)> values;
+  final double total;
+
+  _PieChartPainter({required this.values, required this.total});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2;
+    if (total <= 0) {
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()..color = Colors.grey.shade200,
+      );
+      return;
+    }
+
+    double startAngle = -math.pi / 2;
+    for (final item in values) {
+      if (item.$1 <= 0) continue;
+      final sweep = (item.$1 / total) * 2 * math.pi;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        startAngle,
+        sweep,
+        true,
+        Paint()..color = item.$2,
+      );
+      startAngle += sweep;
+    }
+    // Center white hole for clean donut-pie look
+    canvas.drawCircle(
+      center,
+      radius * 0.45,
+      Paint()..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PieChartPainter oldDelegate) =>
+      oldDelegate.total != total || oldDelegate.values != values;
 }

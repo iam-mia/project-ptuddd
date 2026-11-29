@@ -390,17 +390,28 @@ class _RoomPracticeTabState extends ConsumerState<RoomPracticeTab> {
                         child: Center(
                           child: Column(
                             children: [
-                              Icon(
-                                Icons.school_outlined,
-                                size: 56,
-                                color: Colors.grey.shade400,
+                              Container(
+                                padding: const EdgeInsets.all(18),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFEFF6FF),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.school_rounded,
+                                  size: 40,
+                                  color: Color(0xFF1D4ED8),
+                                ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 14),
                               Text(
                                 widget.isMentor
-                                    ? 'Chưa có bài ôn tập nào trong phòng.'
-                                    : 'Chưa có bài ôn tập nào được phát hành.',
-                                style: TextStyle(color: Colors.grey.shade600),
+                                    ? 'Chưa có bài ôn tập nào trong phòng'
+                                    : 'Chưa có bài ôn tập nào được phát hành',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  color: Color(0xFF1E293B),
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(

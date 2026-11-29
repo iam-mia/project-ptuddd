@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/widgets/gradient_header_banner.dart';
 import '../../../core/widgets/responsive_container.dart';
+import '../../../core/widgets/study_room_card.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../notifications/services/notification_service.dart';
 import '../../room_matching/data/room_matching_repository.dart';
@@ -70,30 +72,13 @@ class StudentHomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-            Card(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Xin chào, ${profile?.fullName ?? 'Sinh viên'}!',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      profile?.studentId != null
-                          ? 'MSV: ${profile!.studentId} • ${profile.className ?? 'Sinh viên TLU'}'
-                          : 'Hãy cập nhật đầy đủ hồ sơ cá nhân để bắt đầu.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
+                GradientHeaderBanner(
+                  icon: Icons.waving_hand_rounded,
+                  title: 'Xin chào, ${profile?.fullName ?? 'Sinh viên'}!',
+                  subtitle: profile?.studentId != null
+                      ? 'MSV: ${profile!.studentId} • ${profile.className ?? 'Sinh viên TLU'}'
+                      : 'Hãy cập nhật đầy đủ hồ sơ cá nhân để bắt đầu.',
                 ),
-              ),
-            ),
             const SizedBox(height: 20),
             Text(
               'Chức năng chính',
@@ -166,17 +151,14 @@ class StudentHomeScreen extends ConsumerWidget {
                         );
                       }
                       return Column(
-                        children: rooms.map((room) {
-                          return Card(
-                            child: ListTile(
-                              onTap: () => context.push('/rooms/${room.id}'),
-                              leading: const Icon(Icons.meeting_room_outlined),
-                              title: Text(room.name),
-                              subtitle: Text('Mã phòng: ${room.roomCode}'),
-                              trailing: const Icon(Icons.chevron_right),
-                            ),
-                          );
-                        }).toList(),
+                        children: rooms
+                            .map(
+                              (room) => StudyRoomCard(
+                                room: room,
+                                onTap: () => context.push('/rooms/${room.id}'),
+                              ),
+                            )
+                            .toList(),
                       );
                     },
                     loading: () => const Center(child: CircularProgressIndicator()),

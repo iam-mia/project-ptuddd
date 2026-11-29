@@ -401,8 +401,8 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                             const SizedBox(width: 8),
                             Text(
                               myAttendance.menteeConfirmed
-                                  ? 'Bạn đã xác nhận tham gia buổi học (SES-03)'
-                                  : 'Xác nhận tham gia buổi học (SES-03)',
+                                  ? 'Bạn đã xác nhận tham gia buổi học'
+                                  : 'Xác nhận tham gia buổi học',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: myAttendance.menteeConfirmed ? Colors.green.shade900 : Colors.amber.shade900,
