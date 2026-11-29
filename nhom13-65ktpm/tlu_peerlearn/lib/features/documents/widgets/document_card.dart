@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/document_item.dart';
 
 class DocumentCard extends StatelessWidget {
@@ -25,24 +26,24 @@ class DocumentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isPdf = document.isPdf;
-    final accentColor = isPdf ? const Color(0xFFD32F2F) : const Color(0xFF1565C0);
-    final softBg = isPdf ? const Color(0xFFFFEBEE) : const Color(0xFFE3F2FD);
+    final accentColor = isPdf ? AppColors.coral : AppColors.subjectBlue;
+    final softBg = isPdf ? AppColors.coralLight : const Color(0xFFEAF2FF);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFFFFBEB) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? const Color(0xFFFFF8EC) : AppColors.cardWhite,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isSelected ? Colors.amber.shade700 : Colors.grey.shade200,
+          color: isSelected ? AppColors.subjectAmber : AppColors.warmBorder,
           width: isSelected ? 1.8 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: (isSelected ? Colors.amber.shade700 : Colors.black)
-                .withValues(alpha: isSelected ? 0.12 : 0.04),
-            blurRadius: isSelected ? 14 : 10,
+            color: (isSelected ? AppColors.subjectAmber : Colors.black)
+                .withValues(alpha: isSelected ? 0.1 : 0.03),
+            blurRadius: isSelected ? 14 : 8,
             offset: const Offset(0, 3),
           ),
         ],
