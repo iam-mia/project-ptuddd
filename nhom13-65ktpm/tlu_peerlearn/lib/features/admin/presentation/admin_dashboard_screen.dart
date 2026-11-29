@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/gradient_header_banner.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../auth_profile/data/auth_repository.dart';
@@ -38,7 +39,10 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         : ref.watch(adminRoomsProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.creamBg,
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         title: const Text('Admin Giám Sát'),
         actions: [
           IconButton(
@@ -123,37 +127,37 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         label: 'Mentor',
         value: '${stats.totalMentors}',
         icon: Icons.school_outlined,
-        color: Colors.indigo,
+        color: AppColors.subjectBlue,
       ),
       _StatCard(
         label: 'Mentee',
         value: '${stats.totalMentees}',
         icon: Icons.people_outline,
-        color: Colors.teal,
+        color: AppColors.subjectMint,
       ),
       _StatCard(
         label: 'Tổng phòng học',
         value: '${stats.totalRooms}',
         icon: Icons.meeting_room_outlined,
-        color: Colors.blue,
+        color: AppColors.coral,
       ),
       _StatCard(
         label: 'Phòng đang học',
         value: '${stats.activeRooms}',
         icon: Icons.groups_outlined,
-        color: Colors.green,
+        color: AppColors.subjectGreen,
       ),
       _StatCard(
         label: 'Tổng buổi học',
         value: '${stats.totalSessions}',
         icon: Icons.event_note_outlined,
-        color: Colors.deepPurple,
+        color: AppColors.subjectPurple,
       ),
       _StatCard(
         label: 'Buổi hoàn thành',
         value: '${stats.completedSessions}',
         icon: Icons.verified_outlined,
-        color: Colors.orange,
+        color: AppColors.subjectAmber,
       ),
     ];
 
@@ -192,21 +196,21 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 title: 'Phòng đang hoạt động',
                 subtitle: '${stats.activeRooms}/${stats.totalRooms} phòng',
                 ratio: roomActiveRate,
-                color: Colors.blue,
+                color: AppColors.subjectBlue,
               ),
               _DonutChartCard(
                 title: 'Buổi học hoàn thành',
                 subtitle:
                     '${stats.completedSessions}/${stats.totalSessions} buổi',
                 ratio: sessionDoneRate,
-                color: Colors.green,
+                color: AppColors.subjectGreen,
               ),
               _DonutChartCard(
                 title: 'Tỉ lệ Mentor / Tổng TV',
                 subtitle:
                     '${stats.totalMentors} Mentor • ${stats.totalMentees} Mentee',
                 ratio: mentorRate,
-                color: Colors.indigo,
+                color: AppColors.coral,
               ),
             ];
             if (isWide) {
@@ -388,7 +392,19 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -397,7 +413,14 @@ class _StatCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 18, color: color),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 18, color: color),
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -438,7 +461,19 @@ class _DonutChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pct = (ratio * 100).round();
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.warmBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(

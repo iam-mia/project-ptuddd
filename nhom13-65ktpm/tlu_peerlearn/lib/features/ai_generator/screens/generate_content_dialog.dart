@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../documents/models/document_item.dart';
 import '../services/gemini_schema_helper.dart';
 
@@ -87,7 +88,7 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
       contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
       actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -96,10 +97,10 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.amber.shade600, Colors.orange.shade700],
+              gradient: const LinearGradient(
+                colors: [AppColors.coral, Color(0xFFE84E3B)],
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(Icons.auto_awesome, color: Colors.white, size: 20),
           ),
@@ -237,6 +238,8 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
                 max: 20,
                 divisions: 15,
                 label: '${_count.round()}',
+                activeColor: AppColors.coral,
+                inactiveColor: AppColors.coralLight,
                 onChanged: (val) => setState(() => _count = val),
               ),
               const SizedBox(height: 4),
@@ -307,8 +310,8 @@ class _GenerateContentDialogState extends State<GenerateContentDialog> {
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFF0D47A1),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            backgroundColor: AppColors.coral,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           ),
           onPressed: _isLoading ? null : _submit,

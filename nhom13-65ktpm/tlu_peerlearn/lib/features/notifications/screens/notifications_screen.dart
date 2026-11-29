@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../models/app_notification.dart';
 import '../services/notification_service.dart';
@@ -55,19 +57,20 @@ class NotificationsScreen extends ConsumerWidget {
             error: (e, _) => Center(child: Text('Lỗi tải thông báo: $e')),
             data: (items) {
               if (items.isEmpty) {
-                return ListView(
+                  return ListView(
                   children: [
                     const SizedBox(height: 80),
-                    Icon(
-                      Icons.notifications_none_outlined,
-                      size: 64,
-                      color: Colors.grey.shade400,
+                    const Center(
+                      child: MascotAvatar(size: 72, color: AppColors.subjectAmber),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
+                    const SizedBox(height: 14),
+                    const Text(
                       'Bạn chưa có thông báo nào.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(
+                        color: AppColors.inkMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 );

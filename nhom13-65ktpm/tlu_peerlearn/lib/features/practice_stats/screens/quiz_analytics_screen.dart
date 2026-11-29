@@ -2,7 +2,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/gradient_header_banner.dart';
 import '../../../core/widgets/responsive_container.dart';
+import '../../../core/widgets/trophy_badges_grid.dart';
 import '../../ai_generator/models/generated_set.dart';
 import '../../ai_generator/models/quiz_question_item.dart';
 import '../models/quiz_attempt.dart';
@@ -113,6 +116,14 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              GradientHeaderBanner(
+                icon: Icons.local_fire_department_rounded,
+                title: 'Tiến độ & Thành tích Quiz',
+                subtitle:
+                    'Điểm trung bình ${summary.averageScore}/10 • ${summary.recentAttempts.length} lượt làm bài',
+                showMascot: true,
+              ),
+              const SizedBox(height: 18),
               // Overview statistics (PRA-03)
               Text(
                 'Tổng quan kết quả phòng',
@@ -142,19 +153,56 @@ class _QuizAnalyticsScreenState extends ConsumerState<QuizAnalyticsScreen> {
                           : '$done';
                     }(),
                     icon: Icons.people_outline_rounded,
-                    color: const Color(0xFF1D4ED8),
+                    color: AppColors.subjectBlue,
                   ),
                   _MetricCard(
                     label: 'Điểm trung bình',
                     value: '${summary.averageScore}',
                     icon: Icons.analytics_outlined,
-                    color: Colors.orange,
+                    color: AppColors.subjectAmber,
                   ),
                   _MetricCard(
                     label: 'Điểm cao nhất',
                     value: '${summary.highestScore}',
                     icon: Icons.emoji_events_outlined,
-                    color: Colors.green,
+                    color: AppColors.subjectGreen,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'Huy hiệu đạt được',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              TrophyBadgesGrid(
+                badges: [
+                  TrophyBadgeItem(
+                    label: 'Tham gia',
+                    icon: Icons.workspace_premium_rounded,
+                    color: AppColors.subjectBlue,
+                    unlocked: summary.recentAttempts.isNotEmpty,
+                  ),
+                  TrophyBadgeItem(
+                    label: 'Điểm TB ≥ 7',
+                    icon: Icons.local_fire_department_rounded,
+                    color: AppColors.subjectAmber,
+                    unlocked: summary.averageScore >= 7.0,
+                  ),
+                  TrophyBadgeItem(
+                    label: 'Xuất sắc ≥ 9',
+                    icon: Icons.star_rounded,
+                    color: AppColors.subjectPink,
+                    unlocked: summary.highestScore >= 9.0,
+                  ),
+                  const TrophyBadgeItem(
+                    label: 'Tuyệt đối 10',
+                    icon: Icons.emoji_events_rounded,
+                    color: AppColors.subjectPurple,
+                    unlocked: false,
                   ),
                 ],
               ),

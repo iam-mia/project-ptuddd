@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../ai_generator/models/generated_set.dart';
 import '../models/flashcard_study_item.dart';
@@ -128,7 +129,7 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Colors.green,
+                      color: AppColors.subjectMint,
                     ),
                   ),
                 ],
@@ -136,10 +137,10 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
               const SizedBox(height: 8),
               LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.grey.shade200,
-                color: Colors.green,
+                backgroundColor: AppColors.creamSurface,
+                color: AppColors.subjectMint,
                 minHeight: 10,
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(999),
               ),
 
               const SizedBox(height: 20),

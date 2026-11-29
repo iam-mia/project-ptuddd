@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../ai_generator/models/flashcard_item.dart';
 import '../../ai_generator/models/generated_set.dart';
@@ -293,28 +295,35 @@ class _RoomPracticeTabState extends ConsumerState<RoomPracticeTab> {
                     _personalSummary != null &&
                     !_isLoadingSummary)
                   Card(
-                    color: Theme.of(context).colorScheme.primaryContainer,
+                    color: AppColors.coralLight,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(22),
+                      side: BorderSide(
+                        color: AppColors.coral.withValues(alpha: 0.25),
+                      ),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.workspace_premium_outlined,
-                                color: Theme.of(context).colorScheme.primary,
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppColors.coral,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const MascotEyes(size: 24, showSmile: true),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
+                              const SizedBox(width: 10),
+                              const Text(
                                 'Tiến độ tự học cá nhân',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w800,
                                   fontSize: 15,
-                                  color: Theme.of(context).colorScheme.primary,
+                                  color: AppColors.coralDark,
                                 ),
                               ),
                             ],

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../ai_generator/models/flashcard_item.dart';
 
 class FlashcardCard extends StatefulWidget {
@@ -93,31 +94,30 @@ class _FlashcardCardState extends State<FlashcardCard>
     final theme = Theme.of(context);
 
     return Card(
-      elevation: 4,
-      shadowColor: isBack ? Colors.amber.withAlpha(80) : Colors.blue.withAlpha(80),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         side: BorderSide(
           color: isRemembered
-              ? Colors.green.shade400
-              : (isBack ? Colors.amber.shade300 : Colors.blue.shade200),
-          width: isRemembered ? 2.5 : 1.5,
+              ? AppColors.subjectGreen
+              : (isBack ? AppColors.subjectAmber : AppColors.subjectBlue.withValues(alpha: 0.45)),
+          width: isRemembered ? 2.2 : 1.5,
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         onTap: _flipCard,
         child: Container(
           padding: const EdgeInsets.all(24),
           constraints: const BoxConstraints(minHeight: 260),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isBack
-                  ? [Colors.white, const Color(0xFFFFFBEB)]
-                  : [Colors.white, const Color(0xFFF0F9FF)],
+                  ? [Colors.white, const Color(0xFFFFF8EC)]
+                  : [Colors.white, const Color(0xFFF3F8FF)],
             ),
           ),
           child: Column(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../documents/models/document_item.dart';
 import '../../documents/services/document_service.dart';
 import '../models/generated_set.dart';
@@ -117,11 +119,17 @@ class _RoomLearningContentScreenState extends ConsumerState<RoomLearningContentS
     final docsAsync = ref.watch(roomDocumentsProvider(widget.roomId));
 
     return Scaffold(
+      backgroundColor: AppColors.creamBg,
       appBar: AppBar(
-        title: const Text('Kho nội dung ôn tập AI'),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: const Text(
+          'Kho nội dung ôn tập AI',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Làm mới',
             onPressed: () => ref.invalidate(roomGeneratedSetsProvider(widget.roomId)),
           ),
@@ -136,15 +144,16 @@ class _RoomLearningContentScreenState extends ConsumerState<RoomLearningContentS
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.auto_awesome, size: 56, color: Colors.amber.shade400),
-                  const SizedBox(height: 12),
+                  MascotAvatar(size: 72, color: AppColors.subjectAmber),
+                  const SizedBox(height: 14),
                   const Text(
                     'Chưa có bộ đề nào được tạo trong phòng',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Nhấn nút bên dưới để tạo bài Quiz hoặc Flashcard tự động.',
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                   ),
                 ],
@@ -163,8 +172,9 @@ class _RoomLearningContentScreenState extends ConsumerState<RoomLearningContentS
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.auto_awesome),
         label: const Text('Tạo bằng AI'),
-        backgroundColor: Colors.amber.shade800,
+        backgroundColor: AppColors.coral,
         foregroundColor: Colors.white,
+        shape: const StadiumBorder(),
         onPressed: () {
           final docs = docsAsync.asData?.value ?? [];
           _openGenerateDialog(docs);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/flashcard_item.dart';
 import '../models/generated_set.dart';
 import '../models/quiz_question_item.dart';
@@ -29,8 +30,14 @@ class _PublishedSetDetailScreenState extends State<PublishedSetDetailScreen> {
     final count = isQuiz ? (widget.questions?.length ?? 0) : (widget.flashcards?.length ?? 0);
 
     return Scaffold(
+      backgroundColor: AppColors.creamBg,
       appBar: AppBar(
-        title: Text(widget.set.title),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          widget.set.title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         actions: [
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -58,9 +65,19 @@ class _PublishedSetDetailScreenState extends State<PublishedSetDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Metadata header card
-            Card(
-              elevation: 1,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.warmBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -68,14 +85,26 @@ class _PublishedSetDetailScreenState extends State<PublishedSetDetailScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
-                          color: isQuiz ? Colors.blue.shade700 : Colors.purple.shade700,
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: isQuiz
+                                ? AppColors.subjectBlue.withValues(alpha: 0.1)
+                                : AppColors.subjectPurple.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
+                            color: isQuiz ? AppColors.subjectBlue : AppColors.subjectPurple,
+                          ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Text(
-                          isQuiz ? 'Bài trắc nghiệm ($count câu)' : 'Bộ thẻ ghi nhớ ($count thẻ)',
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                          isQuiz
+                              ? 'Bài trắc nghiệm ($count câu)'
+                              : 'Bộ thẻ ghi nhớ ($count thẻ)',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -83,8 +112,25 @@ class _PublishedSetDetailScreenState extends State<PublishedSetDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Chủ đề: ${widget.set.topic ?? "Tổng hợp"}', style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
-                        Text('Độ khó: ${widget.set.difficulty.toUpperCase()}', style: TextStyle(color: Colors.blue.shade800, fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text(
+                          'Chủ đề: ${widget.set.topic ?? "Tổng hợp"}',
+                          style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.coralLight,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Độ khó: ${widget.set.difficulty.toUpperCase()}',
+                            style: const TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),

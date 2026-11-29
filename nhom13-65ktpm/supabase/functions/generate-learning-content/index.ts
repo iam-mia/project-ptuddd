@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Supabase Edge Function: generate-learning-content
 // Calls Google Gemini 2.5 Flash API with Structured Outputs (JSON Schema)
 

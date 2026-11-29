@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/document_item.dart';
 import '../services/document_service.dart';
 import '../utils/docx_byte_extractor.dart';
@@ -123,15 +124,15 @@ class _DocumentPreviewScreenState extends State<DocumentPreviewScreen> {
     final isPdf = doc.isPdf;
     final displayText = _loadedText;
     final hasText = displayText != null && displayText.trim().isNotEmpty;
-    final accentColor = isPdf ? const Color(0xFFD32F2F) : const Color(0xFF0D47A1);
-    final softBg = isPdf ? const Color(0xFFFFEBEE) : const Color(0xFFE3F2FD);
+    final accentColor = isPdf ? AppColors.coral : AppColors.subjectBlue;
+    final softBg = isPdf ? AppColors.coralLight : const Color(0xFFE3F2FD);
     final keywords = TopicKeywordExtractor.extractKeywords(
       hasText ? displayText : '${doc.fileName} ${doc.topic ?? ""}',
       topN: 6,
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: AppColors.creamBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../models/document_item.dart';
 import '../models/document_sort_option.dart';
 import '../services/document_service.dart';
@@ -403,18 +405,7 @@ class _RoomDocumentsTabState extends ConsumerState<RoomDocumentsTab> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFE3F2FD),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.folder_open_rounded,
-                              size: 46,
-                              color: Color(0xFF0D47A1),
-                            ),
-                          ),
+                          MascotAvatar(size: 72, color: AppColors.subjectBlue),
                           const SizedBox(height: 16),
                           const Text(
                             'Chưa có tài liệu nào trong phòng học',
@@ -496,9 +487,9 @@ class _RoomDocumentsTabState extends ConsumerState<RoomDocumentsTab> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF0D47A1),
+        backgroundColor: AppColors.coral,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: const StadiumBorder(),
         icon: const Icon(Icons.upload_file_rounded),
         label: const Text('Tải lên', style: TextStyle(fontWeight: FontWeight.w600)),
         onPressed: () => _showUploadDialog(context),

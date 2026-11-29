@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../data/admin_repository.dart';
 import '../domain/admin_models.dart';
@@ -67,7 +68,12 @@ class _AdminSessionLogsScreenState
         : ref.watch(adminSessionLogsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nhật ký & Minh chứng Buổi học')),
+      backgroundColor: AppColors.creamBg,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Nhật ký & Minh chứng Buổi học'),
+      ),
       body: ResponsiveContainer(
         maxWidth: 1000,
         padding: EdgeInsets.zero,
@@ -170,17 +176,21 @@ class _AdminSessionLogsScreenState
                             final roomLogs = grouped[roomName]!;
                             final mentorName = roomLogs.first.mentorName;
 
-                            return Card(
+                            return Container(
                               margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppColors.warmBorder),
+                              ),
                               child: ExpansionTile(
+                                shape: const Border(),
+                                collapsedShape: const Border(),
                                 leading: CircleAvatar(
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .primaryContainer,
-                                  child: Icon(
+                                  backgroundColor: AppColors.coralLight,
+                                  child: const Icon(
                                     Icons.meeting_room_outlined,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: AppColors.coral,
                                   ),
                                 ),
                                 title: Text(
@@ -195,11 +205,18 @@ class _AdminSessionLogsScreenState
                                 childrenPadding:
                                     const EdgeInsets.fromLTRB(12, 0, 12, 12),
                                 children: roomLogs.map((log) {
-                                  return Card(
-                                    elevation: 0,
-                                    color: const Color(0xFFF8FAFD),
+                                  return Container(
                                     margin: const EdgeInsets.only(top: 8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.creamBg,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: AppColors.warmBorder,
+                                      ),
+                                    ),
                                     child: ExpansionTile(
+                                      shape: const Border(),
+                                      collapsedShape: const Border(),
                                       title: Text(
                                         log.title,
                                         style: const TextStyle(
@@ -279,8 +296,8 @@ class _AdminSessionLogsScreenState
                                                         ? 'Có mặt'
                                                         : 'Vắng',
                                                     color: mentorPresent
-                                                        ? Colors.green
-                                                        : Colors.red,
+                                                        ? AppColors.subjectGreen
+                                                        : AppColors.coral,
                                                   ),
                                                   const SizedBox(width: 6),
                                                   _StatusBadge(
@@ -288,8 +305,8 @@ class _AdminSessionLogsScreenState
                                                         ? 'Đã xác nhận'
                                                         : 'Chưa xác nhận',
                                                     color: a.menteeConfirmed
-                                                        ? Colors.blue
-                                                        : Colors.orange,
+                                                        ? AppColors.subjectBlue
+                                                        : AppColors.subjectAmber,
                                                   ),
                                                 ],
                                               ),
