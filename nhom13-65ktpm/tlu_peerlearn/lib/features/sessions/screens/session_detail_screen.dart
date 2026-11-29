@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../documents/utils/file_downloader.dart';
 import '../models/tutoring_session.dart';
@@ -337,8 +338,11 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
             children: [
               // Basic Session Info
               Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: const BorderSide(color: AppColors.warmBorder),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -380,11 +384,15 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
               // Mentee Independent Confirmation Banner (SES-03, BR-09, BR-10)
               if (isMentee && myAttendance != null)
                 Card(
-                  color: myAttendance.menteeConfirmed ? Colors.green.shade50 : Colors.amber.shade50,
+                  color: myAttendance.menteeConfirmed
+                      ? const Color(0xFFEAF7EE)
+                      : AppColors.coralLight,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                     side: BorderSide(
-                      color: myAttendance.menteeConfirmed ? Colors.green.shade300 : Colors.amber.shade300,
+                      color: myAttendance.menteeConfirmed
+                          ? AppColors.subjectGreen.withValues(alpha: 0.45)
+                          : AppColors.coral.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Padding(
