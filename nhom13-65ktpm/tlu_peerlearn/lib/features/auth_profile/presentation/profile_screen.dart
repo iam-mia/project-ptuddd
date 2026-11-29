@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../../core/widgets/responsive_container.dart';
+import '../../../core/widgets/trophy_badges_grid.dart';
 import '../data/auth_repository.dart';
 import '../domain/user_profile.dart';
 
@@ -95,25 +98,59 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: CircleAvatar(
-                  radius: 40,
-                  child: Text(
-                    initialLetter,
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
+              const Center(
+                child: MascotAvatar(
+                  size: 80,
+                  color: AppColors.subjectPink,
                 ),
               ),
-              const SizedBox(height: 8),
-              if (profile != null)
+              const SizedBox(height: 10),
+              if (profile != null) ...[
+                Text(
+                  profile.fullName.isNotEmpty ? profile.fullName : initialLetter,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.inkDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   profile.email,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
+                  style: const TextStyle(color: AppColors.inkMuted, fontSize: 13),
                 ),
-              const SizedBox(height: 24),
+              ],
+              const SizedBox(height: 16),
+              // 3 Stat Tiles (Aptivo Profile style)
+              const Row(
+                children: [
+                  Expanded(
+                    child: _ProfileStatTile(value: 'TLU', label: 'Sinh viên'),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: _ProfileStatTile(value: '3', label: 'Huy hiệu'),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: _ProfileStatTile(value: '6 ngày', label: 'Chuỗi học'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Tủ huy hiệu',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  color: AppColors.inkDark,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const TrophyBadgesGrid(),
+              const SizedBox(height: 22),
               TextFormField(
                 controller: _fullNameController,
                 decoration: const InputDecoration(
@@ -189,6 +226,45 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProfileStatTile extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const _ProfileStatTile({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.cardWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.warmBorder),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              color: AppColors.inkDark,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.inkMuted,
+            ),
+          ),
+        ],
       ),
     );
   }
