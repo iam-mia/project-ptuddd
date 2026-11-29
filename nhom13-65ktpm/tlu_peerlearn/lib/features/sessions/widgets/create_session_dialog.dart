@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/tutoring_session.dart';
 
 class CreateSessionDialog extends StatefulWidget {
@@ -101,10 +102,35 @@ class _CreateSessionDialogState extends State<CreateSessionDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-        widget.initialSession != null
-            ? 'Chỉnh sửa buổi học'
-            : 'Lên lịch buổi học mới',
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.coralLight,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.event_note_rounded,
+              color: AppColors.coral,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              widget.initialSession != null
+                  ? 'Chỉnh sửa buổi học'
+                  : 'Lên lịch buổi học mới',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
       ),
       content: SingleChildScrollView(
         child: Form(
@@ -229,6 +255,12 @@ class _CreateSessionDialogState extends State<CreateSessionDialog> {
           child: const Text('Hủy'),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.coral,
+            foregroundColor: Colors.white,
+            shape: const StadiumBorder(),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          ),
           onPressed: _isLoading ? null : _submit,
           child: _isLoading
               ? const SizedBox(
@@ -236,7 +268,7 @@ class _CreateSessionDialogState extends State<CreateSessionDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                 )
-              : const Text('Lưu lịch học'),
+              : const Text('Lưu lịch học', style: TextStyle(fontWeight: FontWeight.w600)),
         ),
       ],
     );
