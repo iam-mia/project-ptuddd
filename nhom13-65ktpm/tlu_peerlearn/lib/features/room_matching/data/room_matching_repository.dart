@@ -14,7 +14,10 @@ import '../domain/study_room.dart';
 import '../utils/compatibility_scoring.dart';
 
 final roomMatchingRepositoryProvider = Provider<RoomMatchingRepository>(
-  (ref) => RoomMatchingRepository(ref.watch(supabaseClientProvider)),
+  (ref) => RoomMatchingRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(notificationServiceProvider),
+  ),
 );
 
 final myRoomsProvider = FutureProvider.family<List<StudyRoom>, String>((
@@ -45,21 +48,30 @@ final myInvitationsProvider =
 
 class RoomMatchingRepository {
   static const int _roomCodeLength = 6;
-  static const String _roomCodeCharacters =
-      'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  static final RegExp _roomCodePattern =
-      RegExp(r'^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$');
+  static const String _roomCodeCharacters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  static final RegExp _roomCodePattern = RegExp(
+    r'^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$',
+  );
 
   final SupabaseClient _client;
+  final NotificationService _notificationService;
   final Random _random;
 
-  RoomMatchingRepository(this._client) : _random = Random.secure();
+  RoomMatchingRepository(
+    this._client, [
+    NotificationService? notificationService,
+  ]) : _notificationService = notificationService ?? NotificationService(),
+       _random = Random.secure();
 
   Future<List<CompatibilityMatch>> getMatches({
     required ProgramRegistration current,
   }) async {
     if (current.role != 'mentor' && current.role != 'mentee') {
-      throw ArgumentError.value(current.role, 'current.role', 'Vai trò không hợp lệ');
+      throw ArgumentError.value(
+        current.role,
+        'current.role',
+        'Vai trò không hợp lệ',
+      );
     }
     final oppositeRole = current.role == 'mentor' ? 'mentee' : 'mentor';
     final rows = await _client
@@ -204,11 +216,27 @@ class RoomMatchingRepository {
         continue;
       }
       final room = StudyRoom.fromJson(response);
-      await _client.from('ck_room_members').upsert({
-        'room_id': room.id,
-        'user_id': mentorId,
-        'role': 'mentor',
-      }, onConflict: 'room_id,user_id');
+      try {
+        await _addRoomMember(room: room, userId: mentorId, role: 'mentor');
+      } catch (error) {
+        try {
+          final deleted = await _client
+              .from('ck_study_rooms')
+              .delete()
+              .eq('id', room.id)
+              .select('id')
+              .maybeSingle();
+          if (deleted == null) {
+            throw StateError('Không tìm thấy phòng vừa tạo để hoàn tác');
+          }
+        } catch (rollbackError) {
+          throw StateError(
+            'Không thể thêm Mentor vào phòng ($error), đồng thời không thể '
+            'xóa phòng vừa tạo ($rollbackError)',
+          );
+        }
+        rethrow;
+      }
       return room;
     }
     throw StateError('Không thể tạo mã phòng duy nhất');
@@ -330,17 +358,16 @@ class RoomMatchingRepository {
     required String roomId,
     required String userId,
   }) async {
-    await removeMember(
-      roomId: roomId,
-      userId: userId,
-      requestedById: userId,
-    );
+    await removeMember(roomId: roomId, userId: userId, requestedById: userId);
   }
 
   Future<StudyRoom> joinRoomByCode({
     required String roomCode,
     required String userId,
   }) async {
+    if (userId.trim().isEmpty) {
+      throw ArgumentError.value(userId, 'userId', 'Người dùng không hợp lệ');
+    }
     final normalizedCode = _normalizeRoomCode(roomCode);
     if (!_roomCodePattern.hasMatch(normalizedCode)) {
       throw const FormatException('Mã phòng phải gồm 6 ký tự hợp lệ');
@@ -354,18 +381,21 @@ class RoomMatchingRepository {
       throw StateError('Mã phòng không tồn tại');
     }
     final room = StudyRoom.fromJson(response);
-    await _client.from('ck_room_members').upsert({
-      'room_id': room.id,
-      'user_id': userId,
-      'role': 'mentee',
-    }, onConflict: 'room_id,user_id');
-    await NotificationService().createNotification(
-      userId: room.mentorId,
-      title: 'Học viên mới tham gia phòng',
-      body: 'Có học viên vừa tham gia phòng "${room.name}" bằng mã phòng.',
-      type: 'joined',
-      roomId: room.id,
+    final role = userId == room.mentorId ? 'mentor' : 'mentee';
+    final wasAdded = await _addRoomMember(
+      room: room,
+      userId: userId,
+      role: role,
     );
+    if (role == 'mentee' && wasAdded) {
+      await _notificationService.createNotification(
+        userId: room.mentorId,
+        title: 'Học viên mới tham gia phòng',
+        body: 'Có học viên vừa tham gia phòng "${room.name}" bằng mã phòng.',
+        type: 'joined',
+        roomId: room.id,
+      );
+    }
     return room;
   }
 
@@ -388,10 +418,7 @@ class RoomMatchingRepository {
       role: 'mentee',
     );
     await _ensureNotRoomMember(roomId: roomId, userId: receiverId);
-    await _ensureNoOtherCourseRoomMembership(
-      room: room,
-      userId: receiverId,
-    );
+    await _ensureNoOtherCourseRoomMembership(room: room, userId: receiverId);
     await _ensureRoomHasCapacity(room);
     await _ensureNoPendingInvitation(
       roomId: roomId,
@@ -404,7 +431,7 @@ class RoomMatchingRepository {
       'receiver_id': receiverId,
       'type': 'invite',
     });
-    await NotificationService().createNotification(
+    await _notificationService.createNotification(
       userId: receiverId,
       title: 'Lời mời tham gia phòng học',
       body: 'Bạn nhận được lời mời tham gia phòng học mới từ Mentor.',
@@ -433,10 +460,7 @@ class RoomMatchingRepository {
       role: 'mentee',
     );
     await _ensureNotRoomMember(roomId: roomId, userId: menteeId);
-    await _ensureNoOtherCourseRoomMembership(
-      room: studyRoom,
-      userId: menteeId,
-    );
+    await _ensureNoOtherCourseRoomMembership(room: studyRoom, userId: menteeId);
     await _ensureRoomHasCapacity(studyRoom);
     await _ensureNoPendingInvitation(
       roomId: roomId,
@@ -449,6 +473,13 @@ class RoomMatchingRepository {
       'receiver_id': studyRoom.mentorId,
       'type': 'request',
     });
+    await _notificationService.createNotification(
+      userId: studyRoom.mentorId,
+      title: 'Yêu cầu tham gia phòng học',
+      body: 'Một Mentee đã gửi yêu cầu tham gia phòng "${studyRoom.name}".',
+      type: 'invitation',
+      roomId: roomId,
+    );
   }
 
   Future<List<RoomInvitation>> getMyInvitations(String userId) async {
@@ -475,7 +506,9 @@ class RoomMatchingRepository {
         .eq('status', 'pending')
         .maybeSingle();
     if (invitation == null) {
-      throw StateError('Lời mời không tồn tại, đã xử lý hoặc không thuộc về bạn');
+      throw StateError(
+        'Lời mời không tồn tại, đã xử lý hoặc không thuộc về bạn',
+      );
     }
 
     final type = invitation['type'] as String?;
@@ -511,30 +544,44 @@ class RoomMatchingRepository {
       throw StateError('Lời mời không còn ở trạng thái chờ xử lý');
     }
     if (!accept) return;
-    final menteeId = response['type'] == 'request'
-        ? response['sender_id']
-        : response['receiver_id'];
-    await _client.from('ck_room_members').upsert({
-      'room_id': response['room_id'],
-      'user_id': menteeId,
-      'role': 'mentee',
-    }, onConflict: 'room_id,user_id');
-    final notifRoomId = response['room_id'] as String?;
-    final notifSenderId = response['sender_id'] as String?;
-    if (notifSenderId != null) {
-      final isRequest = response['type'] == 'request';
-      await NotificationService().createNotification(
-        userId: notifSenderId,
-        title: isRequest
-            ? 'Yêu cầu tham gia được chấp nhận'
-            : 'Mentee đã chấp nhận lời mời',
-        body: isRequest
-            ? 'Mentor đã duyệt yêu cầu tham gia phòng học của bạn.'
-            : 'Một học viên đã chấp nhận lời mời tham gia phòng học.',
-        type: 'accepted',
-        roomId: notifRoomId,
-      );
+    final isRequest = type == 'request';
+    final menteeId = isRequest ? senderId : responderId;
+    try {
+      await _addRoomMember(room: room, userId: menteeId, role: 'mentee');
+    } catch (error, stackTrace) {
+      try {
+        final reverted = await _client
+            .from('ck_room_invitations')
+            .update({
+              'status': 'pending',
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('id', invitationId)
+            .eq('status', 'accepted')
+            .select('id')
+            .maybeSingle();
+        if (reverted == null) {
+          throw StateError('Lời mời không còn ở trạng thái đã chấp nhận');
+        }
+      } catch (rollbackError) {
+        throw StateError(
+          'Không thể thêm thành viên vào phòng ($error), đồng thời không thể '
+          'khôi phục lời mời về trạng thái chờ ($rollbackError)',
+        );
+      }
+      Error.throwWithStackTrace(error, stackTrace);
     }
+    await _notificationService.createNotification(
+      userId: senderId,
+      title: isRequest
+          ? 'Yêu cầu tham gia được chấp nhận'
+          : 'Mentee đã chấp nhận lời mời',
+      body: isRequest
+          ? 'Mentor đã duyệt yêu cầu tham gia phòng học của bạn.'
+          : 'Một học viên đã chấp nhận lời mời tham gia phòng học.',
+      type: 'accepted',
+      roomId: room.id,
+    );
   }
 
   String _generateRoomCode() {
@@ -575,13 +622,13 @@ class RoomMatchingRepository {
         .limit(1);
     final reverseRows = directRows.isEmpty
         ? await _client
-            .from('ck_room_invitations')
-            .select('id')
-            .eq('room_id', roomId)
-            .eq('sender_id', receiverId)
-            .eq('receiver_id', senderId)
-            .eq('status', 'pending')
-            .limit(1)
+              .from('ck_room_invitations')
+              .select('id')
+              .eq('room_id', roomId)
+              .eq('sender_id', receiverId)
+              .eq('receiver_id', senderId)
+              .eq('status', 'pending')
+              .limit(1)
         : <dynamic>[];
     if (directRows.isNotEmpty || reverseRows.isNotEmpty) {
       throw StateError('Đã có lời mời đang chờ xử lý');
@@ -619,11 +666,13 @@ class RoomMatchingRepository {
         .eq('course_id', room.courseId)
         .eq('role', 'mentor')
         .maybeSingle();
-    final maxMentees = registration?['max_mentees'] as int? ?? 5;
-    final menteeCount = (await _getRoomMenteeCounts(
-      mentorIds: [room.mentorId],
-      courseId: room.courseId,
-    ))[room.mentorId] ?? 0;
+    final maxMentees = (registration?['max_mentees'] as num?)?.toInt() ?? 5;
+    final menteeCount =
+        (await _getRoomMenteeCounts(
+          mentorIds: [room.mentorId],
+          courseId: room.courseId,
+        ))[room.mentorId] ??
+        0;
     if (menteeCount >= maxMentees) {
       throw StateError('Mentor đã đạt giới hạn số lượng Mentee');
     }
@@ -642,15 +691,20 @@ class RoomMatchingRepository {
         .eq('role', role)
         .maybeSingle();
     if (registration == null) {
-      throw StateError('Người dùng chưa đăng ký vai trò $role cho học phần này');
+      throw StateError(
+        'Người dùng chưa đăng ký vai trò $role cho học phần này',
+      );
     }
   }
 
-  Future<void> _addRoomMember({
+  Future<bool> _addRoomMember({
     required StudyRoom room,
     required String userId,
     required String role,
   }) async {
+    if (userId.trim().isEmpty) {
+      throw ArgumentError.value(userId, 'userId', 'Người dùng không hợp lệ');
+    }
     if (role != 'mentor' && role != 'mentee') {
       throw ArgumentError.value(role, 'role', 'Vai trò không hợp lệ');
     }
@@ -659,7 +713,9 @@ class RoomMatchingRepository {
       throw StateError('Mentor thành viên phải là Mentor phụ trách phòng');
     }
     if (role == 'mentee' && userId == room.mentorId) {
-      throw StateError('Mentor không thể được thêm vào phòng với vai trò Mentee');
+      throw StateError(
+        'Mentor không thể được thêm vào phòng với vai trò Mentee',
+      );
     }
     final existing = await _client
         .from('ck_room_members')
@@ -671,7 +727,7 @@ class RoomMatchingRepository {
       if (existing['role'] != role) {
         throw StateError('Thành viên đã tồn tại với vai trò khác');
       }
-      return;
+      return false;
     }
     if (role == 'mentee') {
       await _ensureCourseRegistration(
@@ -688,6 +744,7 @@ class RoomMatchingRepository {
         'user_id': userId,
         'role': role,
       });
+      return true;
     } on PostgrestException catch (error) {
       if (error.code != '23505') rethrow;
       final racedMember = await _client
@@ -697,6 +754,7 @@ class RoomMatchingRepository {
           .eq('user_id', userId)
           .maybeSingle();
       if (racedMember?['role'] != role) rethrow;
+      return false;
     }
   }
 
