@@ -19,6 +19,12 @@ class StudentHomeScreen extends ConsumerWidget {
     final regsAsync = ref.watch(myRegistrationsProvider);
     final profile = profileAsync.value;
 
+    if (profile != null) {
+      NotificationService().subscribeToUser(profile.id, () {
+        ref.invalidate(userNotificationsProvider(profile.id));
+      });
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('TLU PeerLearn'),

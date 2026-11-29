@@ -153,14 +153,10 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
       ),
     );
     if (confirmed != true) {
-      name.dispose();
-      description.dispose();
       return;
     }
     if (name.text.trim().isEmpty) {
       _showMessage('Vui lòng nhập tên phòng');
-      name.dispose();
-      description.dispose();
       return;
     }
     setState(() => _isCreatingRoom = true);
@@ -431,6 +427,7 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
       children: [
         DropdownButtonFormField<String>(
           initialValue: registration.id,
+          isExpanded: true,
           decoration: const InputDecoration(labelText: 'Học phần'),
           items: registrations.map((item) {
             final label = [
@@ -522,34 +519,48 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                                 : Icons.person_outline,
                           ),
                         ),
-                        title: Text(match.fullName),
-                        subtitle: Text(
-                          '${match.role == 'mentor' ? 'Mentor' : 'Mentee'}'
-                          ' • Khung giờ trùng: ${(match.timeScore * 100).round()}%',
+                        title: Text(
+                          match.fullName,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '${match.role == 'mentor' ? 'Mentor' : 'Mentee'} • Trùng lịch: ${(match.timeScore * 100).round()}%',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  'Phù hợp ${match.percentage}%',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .primaryContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Phù hợp ${match.percentage}%',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
                             if (alreadyInCourseRoom) ...[
                               if (myRooms.any((r) =>
                                   r.courseId == registration.courseId &&

@@ -172,6 +172,7 @@ class _CourseRegistrationScreenState
           coursesAsync.when(
             data: (courses) => DropdownButtonFormField<String>(
               initialValue: _selectedCourseId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Chọn học phần *',
                 border: OutlineInputBorder(),
