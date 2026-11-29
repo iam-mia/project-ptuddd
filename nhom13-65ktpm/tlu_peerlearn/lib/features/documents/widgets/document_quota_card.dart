@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/document_item.dart';
 
 class DocumentQuotaCard extends StatelessWidget {
@@ -27,14 +28,14 @@ class DocumentQuotaCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0D47A1), Color(0xFF1976D2)],
+          colors: [AppColors.coral, Color(0xFFE84E3B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D47A1).withValues(alpha: 0.22),
+            color: AppColors.coral.withValues(alpha: 0.28),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -102,10 +103,10 @@ class DocumentQuotaCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: ratio < 0.04 && documents.isNotEmpty ? 0.04 : ratio,
-                    minHeight: 5,
+                    minHeight: 6,
                     backgroundColor: Colors.white.withValues(alpha: 0.22),
                     valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
