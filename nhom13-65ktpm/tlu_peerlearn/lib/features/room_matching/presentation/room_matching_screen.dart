@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../../core/widgets/study_room_card.dart';
 import '../../auth_profile/data/auth_repository.dart';
@@ -345,12 +347,21 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: AppColors.creamBg,
         appBar: AppBar(
-          title: const Text('Gợi ý kết nối & Phòng học'),
-          bottom: const TabBar(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          title: const Text(
+            'Kết nối & Phòng học',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.center,
-            tabs: [
+            indicatorColor: AppColors.coral,
+            labelColor: AppColors.coral,
+            unselectedLabelColor: Colors.grey.shade500,
+            tabs: const [
               Tab(text: 'Gợi ý'),
               Tab(text: 'Lời mời'),
               Tab(text: 'Phòng học'),
@@ -358,18 +369,25 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
           ),
           actions: [
             if (profileAsync.value != null)
-              IconButton(
-                tooltip: 'Tham gia bằng mã phòng',
-                onPressed: _isJoiningRoom
-                    ? null
-                    : () => _joinRoom(profileAsync.value!.id),
-                icon: _isJoiningRoom
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.vpn_key),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton(
+                  tooltip: 'Tham gia bằng mã phòng',
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.coralLight,
+                    foregroundColor: AppColors.coral,
+                  ),
+                  onPressed: _isJoiningRoom
+                      ? null
+                      : () => _joinRoom(profileAsync.value!.id),
+                  icon: _isJoiningRoom
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.vpn_key_rounded),
+                ),
               ),
           ],
         ),
@@ -448,42 +466,64 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
           },
         ),
         const SizedBox(height: 8),
-        Card(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: registration.role == 'mentor'
+                ? AppColors.subjectBlue.withValues(alpha: 0.1)
+                : AppColors.subjectMint.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: registration.role == 'mentor'
+                  ? AppColors.subjectBlue.withValues(alpha: 0.3)
+                  : AppColors.subjectMint.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                registration.role == 'mentor'
+                    ? Icons.school_outlined
+                    : Icons.person_outline,
+                size: 20,
+                color: registration.role == 'mentor'
+                    ? AppColors.subjectBlue
+                    : AppColors.subjectMint,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
                   registration.role == 'mentor'
-                      ? Icons.school_outlined
-                      : Icons.person_outline,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    registration.role == 'mentor'
-                        ? 'Vai trò của bạn: Mentor — Gợi ý Mentee phù hợp để mời vào phòng'
-                        : alreadyInCourseRoom
-                            ? 'Bạn đã tham gia phòng học cho học phần này'
-                            : 'Vai trò của bạn: Mentee — Gợi ý Mentor phù hợp để xin vào phòng',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                      ? 'Vai trò của bạn: Mentor — Gợi ý Mentee phù hợp để mời vào phòng'
+                      : alreadyInCourseRoom
+                          ? 'Bạn đã tham gia phòng học cho học phần này'
+                          : 'Vai trò của bạn: Mentee — Gợi ý Mentor phù hợp để xin vào phòng',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: registration.role == 'mentor'
+                        ? AppColors.subjectBlue
+                        : AppColors.subjectMint,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 8),
         if (hasMentorRole)
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton.tonalIcon(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.coral,
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder(),
+              ),
               onPressed: _isCreatingRoom
                   ? null
                   : () => _createRoom(userId, registration),
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add, size: 18),
               label: const Text('Tạo phòng'),
             ),
           ),
@@ -501,27 +541,56 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
             }
             final matches = snapshot.data ?? const <CompatibilityMatch>[];
             if (matches.isEmpty) {
-              return const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Text('Chưa có người học phù hợp cho học phần này'),
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MascotAvatar(size: 64, color: AppColors.subjectBlue),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Chưa có người học phù hợp',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hệ thống sẽ gợi ý khi có thành viên khớp lịch',
+                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                    ),
+                  ],
                 ),
               );
             }
             return Column(
               children: matches
-                  .map((match) => Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          child: Icon(
-                            match.role == 'mentor'
-                                ? Icons.school_outlined
-                                : Icons.person_outline,
+                  .map((match) => Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.warmBorder),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
+                        ],
+                      ),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        leading: MascotAvatar(
+                          size: 42,
+                          color: match.role == 'mentor'
+                              ? AppColors.subjectBlue
+                              : AppColors.subjectMint,
                         ),
                         title: Text(
                           match.fullName,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
@@ -540,18 +609,15 @@ class _RoomMatchingScreenState extends ConsumerState<RoomMatchingScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primaryContainer,
+                                  color: AppColors.coralLight,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
                                   'Phù hợp ${match.percentage}%',
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: AppColors.coral,
                                   ),
                                 ),
                               ),
