@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../models/tutoring_session.dart';
 import '../services/sessions_service.dart';
@@ -162,11 +163,11 @@ class _RoomSessionsTabState extends ConsumerState<RoomSessionsTab> {
                   if (scheduled.isNotEmpty) ...[
                     Row(
                       children: [
-                        const Icon(Icons.upcoming_outlined, size: 18, color: Colors.blue),
+                        const Icon(Icons.upcoming_outlined, size: 18, color: AppColors.subjectBlue),
                         const SizedBox(width: 6),
                         Text(
                           'Buổi học sắp diễn ra (${scheduled.length})',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.blue),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.subjectBlue),
                         ),
                       ],
                     ),
@@ -177,11 +178,11 @@ class _RoomSessionsTabState extends ConsumerState<RoomSessionsTab> {
                   if (completed.isNotEmpty) ...[
                     Row(
                       children: [
-                        const Icon(Icons.check_circle_outline, size: 18, color: Colors.green),
+                        const Icon(Icons.check_circle_outline, size: 18, color: AppColors.subjectGreen),
                         const SizedBox(width: 6),
                         Text(
                           'Buổi học đã hoàn tất (${completed.length})',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.subjectGreen),
                         ),
                       ],
                     ),
@@ -208,21 +209,27 @@ class _RoomSessionsTabState extends ConsumerState<RoomSessionsTab> {
     final isOnline = s.isOnline;
     final isDone = s.isCompleted;
 
+    final badgeColor = isDone
+        ? AppColors.subjectGreen
+        : (isOnline ? AppColors.subjectBlue : AppColors.subjectMint);
+
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         onTap: () => _openSessionDetail(s),
-        leading: CircleAvatar(
-          backgroundColor: isDone
-              ? Colors.green.shade100
-              : (isOnline ? Colors.blue.shade100 : Colors.teal.shade100),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: badgeColor.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Icon(
             isDone
-                ? Icons.check
-                : (isOnline ? Icons.video_call : Icons.meeting_room),
-            color: isDone
-                ? Colors.green.shade900
-                : (isOnline ? Colors.blue.shade900 : Colors.teal.shade900),
+                ? Icons.check_rounded
+                : (isOnline ? Icons.video_call_rounded : Icons.meeting_room_rounded),
+            color: badgeColor,
           ),
         ),
         title: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
