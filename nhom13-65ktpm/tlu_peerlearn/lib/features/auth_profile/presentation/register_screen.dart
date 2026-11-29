@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mascot_eyes.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../data/auth_repository.dart';
 
@@ -69,6 +71,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Center(child: MascotAvatar(size: 72, color: AppColors.subjectMint)),
+                const SizedBox(height: 12),
+                const Text(
+                  'Chào mừng bạn mới!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.inkDark,
+                  ),
+                ),
+                const SizedBox(height: 20),
                 TextFormField(
                   controller: _fullNameController,
                   decoration: const InputDecoration(
