@@ -76,7 +76,7 @@ class RoomMatchingRepository {
     final oppositeRole = current.role == 'mentor' ? 'mentee' : 'mentor';
     final rows = await _client
         .from('ck_program_registrations')
-        .select('*, ck_profiles(full_name)')
+        .select('*, ck_profiles(full_name), ck_courses(code, name)')
         .eq('course_id', current.courseId)
         .eq('role', oppositeRole)
         .neq('user_id', current.userId);
@@ -99,6 +99,7 @@ class RoomMatchingRepository {
       final json = row;
       final registration = ProgramRegistration.fromJson(json);
       final profile = json['ck_profiles'] as Map<String, dynamic>?;
+      final course = json['ck_courses'] as Map<String, dynamic>?;
       final mentor = current.role == 'mentor' ? current : registration;
       final mentorId = mentor.userId;
       final timeScore = CompatibilityScoring.timeFit(
@@ -121,6 +122,8 @@ class RoomMatchingRepository {
           fullName: profile?['full_name'] as String? ?? 'Sinh viên',
           role: registration.role,
           courseId: registration.courseId,
+          courseName: course?['name'] as String?,
+          courseCode: course?['code'] as String?,
           score: CompatibilityScoring.calculate(
             timeScore: timeScore,
             academicScore: academicScore,
