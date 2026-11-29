@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../models/flashcard_item.dart';
 import '../models/generated_set.dart';
 import '../models/quiz_question_item.dart';
@@ -72,7 +73,7 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
     final isQuiz = widget.generatedSet.isQuiz;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: AppColors.creamBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
@@ -133,8 +134,12 @@ class _AiDraftReviewScreenState extends State<AiDraftReviewScreen> {
                   height: 48,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: _isPublished ? Colors.green.shade600 : const Color(0xFF0D47A1),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      backgroundColor: _isPublished
+                          ? Colors.green.shade600
+                          : AppColors.coral,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                     icon: Icon(_isPublished ? Icons.check_circle_rounded : Icons.publish_rounded),
                     label: _isPublishing
