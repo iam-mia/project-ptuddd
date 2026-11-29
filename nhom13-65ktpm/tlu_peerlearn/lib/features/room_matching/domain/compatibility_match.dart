@@ -3,6 +3,8 @@ class CompatibilityMatch {
   final String fullName;
   final String role;
   final String courseId;
+  final String? courseName;
+  final String? courseCode;
   final double score;
   final double timeScore;
   final double academicScore;
@@ -15,6 +17,8 @@ class CompatibilityMatch {
     required this.fullName,
     required this.role,
     required this.courseId,
+    this.courseName,
+    this.courseCode,
     required this.score,
     required this.timeScore,
     required this.academicScore,
