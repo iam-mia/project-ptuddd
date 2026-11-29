@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../ai_generator/models/generated_set.dart';
 import '../../ai_generator/models/quiz_question_item.dart';
@@ -181,10 +182,10 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isTimeLow ? Colors.red.shade50 : Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(16),
+                color: isTimeLow ? AppColors.coralLight : AppColors.creamSurface,
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: isTimeLow ? Colors.red.shade300 : Colors.blue.shade200,
+                  color: isTimeLow ? AppColors.coral : AppColors.warmBorder,
                 ),
               ),
               child: Row(
@@ -193,7 +194,7 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
                   Icon(
                     Icons.timer_outlined,
                     size: 16,
-                    color: isTimeLow ? Colors.red : Colors.blue.shade800,
+                    color: isTimeLow ? AppColors.coral : AppColors.inkDark,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -201,7 +202,7 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: isTimeLow ? Colors.red.shade800 : Colors.blue.shade900,
+                      color: isTimeLow ? AppColors.coralDark : AppColors.inkDark,
                     ),
                   ),
                 ],
@@ -235,10 +236,10 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 16),
-                        elevation: 1.5,
+                        elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(20),
+                          side: const BorderSide(color: AppColors.warmBorder),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
@@ -249,14 +250,18 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: Theme.of(context).colorScheme.primaryContainer,
-                                      borderRadius: BorderRadius.circular(8),
+                                      color: AppColors.coralLight,
+                                      borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
                                       'Câu ${index + 1}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        color: AppColors.coralDark,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
