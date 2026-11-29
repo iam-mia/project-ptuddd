@@ -362,7 +362,7 @@ class PracticeService {
     if (_client == null || setIds.isEmpty) return {};
     try {
       final cardRows = await _client
-          .from('flashcards')
+          .from(flashcardsTable)
           .select('id, set_id')
           .inFilter('set_id', setIds);
 
@@ -380,7 +380,7 @@ class PracticeService {
       final Set<String> rememberedIds = {};
       if (allCardIds.isNotEmpty) {
         final progRows = await _client
-            .from('flashcard_progress')
+            .from(progressTable)
             .select('flashcard_id, is_remembered')
             .eq('user_id', userId)
             .eq('is_remembered', true)

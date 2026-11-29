@@ -332,10 +332,8 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
                 child: Center(
                   heightFactor: 1.0,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 780),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
+                    constraints: const BoxConstraints(maxWidth: 280),
+                    child: FilledButton.icon(
                         icon: const Icon(Icons.send_rounded),
                         label: _isSubmitting
                             ? const SizedBox(
@@ -355,7 +353,6 @@ class _QuizTakingScreenState extends ConsumerState<QuizTakingScreen> {
                   ),
                 ),
               ),
-            ),
     );
   }
 

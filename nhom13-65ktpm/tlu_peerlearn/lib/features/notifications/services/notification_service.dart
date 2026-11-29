@@ -33,7 +33,7 @@ class NotificationService {
     if (_initialized || kIsWeb) return;
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
-    await _localPlugin.initialize(settings: initSettings);
+    await _localPlugin.initialize(initSettings);
 
     final androidImpl = _localPlugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
@@ -58,10 +58,10 @@ class NotificationService {
     );
     const details = NotificationDetails(android: androidDetails);
     await _localPlugin.show(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: title,
-      body: body,
-      notificationDetails: details,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title,
+      body,
+      details,
     );
   }
 

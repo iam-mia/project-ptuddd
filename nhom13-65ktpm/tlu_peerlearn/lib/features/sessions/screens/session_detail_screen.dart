@@ -399,13 +399,17 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                               color: myAttendance.menteeConfirmed ? Colors.green : Colors.amber.shade900,
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              myAttendance.menteeConfirmed
-                                  ? 'Bạn đã xác nhận tham gia buổi học'
-                                  : 'Xác nhận tham gia buổi học',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: myAttendance.menteeConfirmed ? Colors.green.shade900 : Colors.amber.shade900,
+                            Expanded(
+                              child: Text(
+                                myAttendance.menteeConfirmed
+                                    ? 'Bạn đã xác nhận tham gia buổi học'
+                                    : 'Xác nhận tham gia buổi học',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: myAttendance.menteeConfirmed
+                                      ? Colors.green.shade900
+                                      : Colors.amber.shade900,
+                                ),
                               ),
                             ),
                           ],
@@ -499,35 +503,93 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
               if (_evidences.isEmpty)
                 Text('Chưa có ảnh minh chứng nào.', style: TextStyle(color: Colors.grey.shade600))
               else
-                ActionChip(
-                  avatar: const Icon(Icons.download_outlined, size: 18),
-                  label: Text('${_evidences.first.caption ?? 'Minh chứng'} (Bấm để tải xuống)'),
-                  onPressed: () => downloadFileFromUrl(
-                    url: _evidences.first.imageUrl,
-                    fileName: '${_evidences.first.caption ?? 'minh_chung'}.jpg',
+                Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.green.shade100,
+                      child: Icon(Icons.verified_rounded, color: Colors.green.shade800),
+                    ),
+                    title: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade100,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'Đã tải lên',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.green.shade800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _evidences.first.caption ?? 'Ảnh minh chứng buổi học',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    trailing: OutlinedButton.icon(
+                      icon: const Icon(Icons.download_rounded, size: 18),
+                      label: const Text('Tải xuống'),
+                      onPressed: () => downloadFileFromUrl(
+                        url: _evidences.first.imageUrl,
+                        fileName: '${_evidences.first.caption ?? 'minh_chung'}.jpg',
+                      ),
+                    ),
                   ),
                 ),
 
               const SizedBox(height: 24),
 
-              // Mentor Notes Section (SES-02, BR-09)
+              // Mentor Notes Section
               if (widget.isMentor) ...[
                 Text(
                   'Ghi chú buổi học (Mentor)',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
-                TextFormField(
-                  controller: _guidedContentController,
-                  maxLines: 3,
-                  readOnly: _session.isCompleted,
-                  decoration: const InputDecoration(
-                    labelText: 'Ghi chú buổi học (tùy chọn)',
-                    border: OutlineInputBorder(),
+                if (_session.isCompleted)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Icon(Icons.notes_rounded, color: Colors.grey.shade600, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _guidedContentController.text.trim().isEmpty
+                                  ? 'Không có ghi chú'
+                                  : _guidedContentController.text.trim(),
+                              style: TextStyle(
+                                color: _guidedContentController.text.trim().isEmpty
+                                    ? Colors.grey.shade600
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else ...[
+                  TextFormField(
+                    controller: _guidedContentController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Ghi chú buổi học (tùy chọn)',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                if (!_session.isCompleted)
+                  const SizedBox(height: 16),
                   FilledButton.icon(
                     icon: const Icon(Icons.check_circle_outline),
                     label: _isSavingReport
@@ -539,6 +601,7 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                         : const Text('Hoàn tất buổi học'),
                     onPressed: _isSavingReport ? null : _saveMentorReport,
                   ),
+                ],
               ],
             ],
           ),

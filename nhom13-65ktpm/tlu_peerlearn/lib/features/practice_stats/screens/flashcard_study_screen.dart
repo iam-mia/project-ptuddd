@@ -186,8 +186,10 @@ class _FlashcardStudyScreenState extends ConsumerState<FlashcardStudyScreen> {
                 const SizedBox(height: 16),
 
                 // Controls
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     OutlinedButton.icon(
                       icon: const Icon(Icons.arrow_back),

@@ -490,14 +490,14 @@ class _ScoreDistributionCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             SizedBox(
-              height: 160,
+              height: 185,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: buckets.map((b) {
                   final shortLabel = b.$1;
                   final count = b.$3;
                   final color = b.$4;
-                  final barHeight = count == 0 ? 4.0 : (count / maxCount) * 105;
+                  final barHeight = count == 0 ? 4.0 : (count / maxCount) * 95;
 
                   return Expanded(
                     child: Column(

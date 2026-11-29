@@ -556,76 +556,119 @@ class _RoomPracticeTabState extends ConsumerState<RoomPracticeTab> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: isQuiz
-              ? Colors.deepPurple.shade100
-              : Colors.blue.shade100,
-          child: Icon(
-            isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
-            color: isQuiz ? Colors.deepPurple.shade900 : Colors.blue.shade900,
-          ),
-        ),
-        title: Text(
-          set.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isDraft ? Colors.amber.shade100 : Colors.green.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isDraft ? 'Bản nháp' : 'Đã phát hành',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: isDraft
-                        ? Colors.amber.shade900
-                        : Colors.green.shade800,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor: isQuiz
+                      ? Colors.deepPurple.shade100
+                      : Colors.blue.shade100,
+                  child: Icon(
+                    isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
+                    color: isQuiz
+                        ? Colors.deepPurple.shade900
+                        : Colors.blue.shade900,
                   ),
                 ),
-              ),
-              Text(
-                '${isQuiz ? "Quiz" : "Flashcard"} • ${set.difficulty.toUpperCase()}'
-                '${set.topic != null ? ' • ${set.topic}' : ''}',
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!isDraft && isQuiz)
-              IconButton(
-                tooltip: 'Tiến độ làm bài',
-                icon: const Icon(Icons.bar_chart, color: Colors.orange),
-                onPressed: () => _openAnalytics(set),
-              ),
-            if (isDraft)
-              IconButton(
-                tooltip: 'Xem & Duyệt phát hành',
-                icon: const Icon(Icons.rate_review_outlined, color: Colors.blue),
-                onPressed: () => _openDraftReview(set),
-              ),
-            IconButton(
-              tooltip: 'Sửa thông tin',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _editSetMetadata(set),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        set.title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDraft
+                                  ? Colors.amber.shade100
+                                  : Colors.green.shade100,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              isDraft ? 'Bản nháp' : 'Đã phát hành',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isDraft
+                                    ? Colors.amber.shade900
+                                    : Colors.green.shade800,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${isQuiz ? "Quiz" : "Flashcard"} • ${set.difficulty.toUpperCase()}'
+                            '${set.topic != null ? ' • ${set.topic}' : ''}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: 'Xoá',
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
-              onPressed: () => _deleteSet(set),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (!isDraft && isQuiz)
+                  TextButton.icon(
+                    icon: const Icon(
+                      Icons.bar_chart,
+                      color: Colors.orange,
+                      size: 18,
+                    ),
+                    label: const Text('Thống kê'),
+                    onPressed: () => _openAnalytics(set),
+                  ),
+                if (isDraft)
+                  TextButton.icon(
+                    icon: const Icon(
+                      Icons.rate_review_outlined,
+                      color: Colors.blue,
+                      size: 18,
+                    ),
+                    label: const Text('Duyệt'),
+                    onPressed: () => _openDraftReview(set),
+                  ),
+                IconButton(
+                  tooltip: 'Sửa thông tin',
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  onPressed: () => _editSetMetadata(set),
+                ),
+                IconButton(
+                  tooltip: 'Xoá',
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                    size: 20,
+                  ),
+                  onPressed: () => _deleteSet(set),
+                ),
+              ],
             ),
           ],
         ),
@@ -669,55 +712,80 @@ class _RoomPracticeTabState extends ConsumerState<RoomPracticeTab> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: isQuiz
-              ? Colors.deepPurple.shade100
-              : Colors.blue.shade100,
-          child: Icon(
-            isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
-            color: isQuiz ? Colors.deepPurple.shade900 : Colors.blue.shade900,
-          ),
-        ),
-        title: Row(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: [
-            Expanded(
-              child: Text(
-                set.title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+            CircleAvatar(
+              backgroundColor: isQuiz
+                  ? Colors.deepPurple.shade100
+                  : Colors.blue.shade100,
+              child: Icon(
+                isQuiz ? Icons.quiz_outlined : Icons.style_outlined,
+                color: isQuiz
+                    ? Colors.deepPurple.shade900
+                    : Colors.blue.shade900,
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: badgeBg,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: badgeFg,
-                ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    set.title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Độ khó: ${set.difficulty.toUpperCase()}${set.topic != null ? ' • ${set.topic}' : ''}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: badgeFg,
+                          ),
+                        ),
+                      ),
+                      FilledButton.tonal(
+                        onPressed: () {
+                          if (isQuiz) {
+                            _openQuiz(set);
+                          } else {
+                            _openFlashcards(set);
+                          }
+                        },
+                        child: Text(
+                          isQuiz
+                              ? (myScore != null ? 'Làm lại' : 'Làm bài')
+                              : 'Học thẻ',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
-        ),
-        subtitle: Text(
-          'Độ khó: ${set.difficulty.toUpperCase()} ${set.topic != null ? '• Chủ đề: ${set.topic}' : ''}',
-        ),
-        trailing: FilledButton.tonal(
-          onPressed: () {
-            if (isQuiz) {
-              _openQuiz(set);
-            } else {
-              _openFlashcards(set);
-            }
-          },
-          child: Text(
-            isQuiz ? (myScore != null ? 'Làm lại' : 'Làm bài') : 'Học thẻ',
-          ),
         ),
       ),
     );
