@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../data/auth_repository.dart';
 import '../data/registration_repository.dart';
@@ -165,27 +166,127 @@ class _CourseRegistrationScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_editingRegistrationId != null) ...[
           if (_editingRegistrationId != null)
-            const SizedBox.shrink(),
-          ],
-          coursesAsync.when(
-            data: (courses) => DropdownButtonFormField<String>(
-              initialValue: _selectedCourseId,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Chọn học phần *',
-                border: OutlineInputBorder(),
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.coralLight,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.coral.withValues(alpha: 0.3)),
               ),
-              items: courses
-                  .map((c) => DropdownMenuItem(
-                        value: c.id,
-                        child: Text('${c.code} - ${c.name}'),
-                      ))
-                  .toList(),
-              onChanged: _editingRegistrationId != null
-                  ? null
-                  : (v) => setState(() => _selectedCourseId = v),
+              child: Row(
+                children: [
+                  const Icon(Icons.edit_note_rounded, color: AppColors.coral),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Đang chỉnh sửa đăng ký học phần',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.coral,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _cancelEditing,
+                    child: const Text('Hủy'),
+                  ),
+                ],
+              ),
+            ),
+          const Text(
+            'Chọn học phần *',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          coursesAsync.when(
+            data: (courses) => GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.85,
+              ),
+              itemCount: courses.length,
+              itemBuilder: (context, index) {
+                final c = courses[index];
+                final isSelected = c.id == _selectedCourseId;
+                final tileColor =
+                    AppColors.subjectPalette[index % AppColors.subjectPalette.length];
+                final canTap = _editingRegistrationId == null;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: canTap
+                      ? () => setState(() => _selectedCourseId = c.id)
+                      : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? tileColor
+                          : tileColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.textDark
+                            : tileColor.withValues(alpha: 0.35),
+                        width: isSelected ? 2 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Colors.white.withValues(alpha: 0.25)
+                                    : tileColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                c.code,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: isSelected ? Colors.white : tileColor,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                          ],
+                        ),
+                        Text(
+                          c.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: isSelected ? Colors.white : AppColors.textDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
             loading: () => const LinearProgressIndicator(),
             error: (e, _) => Text('Lỗi tải học phần: $e'),
@@ -267,6 +368,9 @@ class _CourseRegistrationScreenState
                   FilledButton(
                     onPressed: _isSubmitting ? null : _submit,
                     style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.coral,
+                      foregroundColor: Colors.white,
+                      shape: const StadiumBorder(),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
             child: _isSubmitting
@@ -373,7 +477,12 @@ class _CourseRegistrationScreenState
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Đăng ký Mentor / Mentee')),
+      backgroundColor: AppColors.creamBg,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('Đăng ký Mentor / Mentee'),
+      ),
       body: SingleChildScrollView(
         child: ResponsiveContainer(
           maxWidth: 960,
