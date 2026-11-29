@@ -26,7 +26,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Lên lịch buổi học mới (SES-01)'), findsOneWidget);
+      expect(find.text('Lên lịch buổi học mới'), findsOneWidget);
 
       // Bấm Lưu khi chưa nhập tiêu đề
       await tester.tap(find.text('Lưu lịch học'));
@@ -78,14 +78,14 @@ void main() {
       );
 
       expect(find.text('Ôn tập B-Tree & Indexing'), findsOneWidget);
-      expect(find.text('Xác nhận tham gia buổi học (SES-03)'), findsOneWidget);
+      expect(find.text('Xác nhận tham gia buổi học'), findsOneWidget);
       expect(find.text('Bấm để xác nhận tham gia'), findsOneWidget);
 
       // Mentee bấm xác nhận độc lập (SES-03)
       await tester.tap(find.text('Bấm để xác nhận tham gia'));
       await tester.pump();
 
-      expect(find.text('Bạn đã xác nhận tham gia buổi học (SES-03)'), findsOneWidget);
+      expect(find.text('Bạn đã xác nhận tham gia buổi học'), findsOneWidget);
     });
 
     testWidgets('SessionDetailScreen displays mentor report completion section (SES-02)',
