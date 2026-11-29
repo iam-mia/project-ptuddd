@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/gradient_header_banner.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../auth_profile/data/auth_repository.dart';
 import '../../documents/screens/room_documents_tab.dart';
@@ -118,24 +120,25 @@ class _RoomOverview extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              GradientHeaderBanner(
+                icon: Icons.menu_book_rounded,
+                title: room.name,
+                subtitle: (room.description ?? '').isNotEmpty
+                    ? room.description!
+                    : 'Phòng học nhóm TLU PeerLearn',
+                accentColor: AppColors.colorForKey(room.id),
+                showMascot: true,
+              ),
+              const SizedBox(height: 12),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        room.name,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      if ((room.description ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(room.description!),
-                      ],
-                      const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(Icons.vpn_key_outlined, size: 18),
+                          const Icon(Icons.vpn_key_outlined, size: 18, color: AppColors.coral),
                           const SizedBox(width: 8),
                           Expanded(
                             child: SelectableText(
