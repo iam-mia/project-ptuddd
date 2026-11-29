@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/gradient_header_banner.dart';
+import '../../../core/widgets/playful_nav_bar.dart';
 import '../../../core/widgets/responsive_container.dart';
 import '../../../core/widgets/study_room_card.dart';
 import '../../notifications/screens/notifications_screen.dart';
@@ -84,6 +86,76 @@ class StudentHomeScreen extends ConsumerWidget {
                   subtitle: profile?.studentId != null
                       ? 'MSV: ${profile!.studentId} • ${profile.className ?? 'Sinh viên TLU'}'
                       : 'Hãy cập nhật đầy đủ hồ sơ cá nhân để bắt đầu.',
+                  showMascot: true,
+                ),
+                const SizedBox(height: 16),
+                // Progress Ring Card (Aptivo Home style)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 54,
+                          height: 54,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CircularProgressIndicator(
+                                value: (regsAsync.value?.isNotEmpty == true) ? 0.65 : 0.2,
+                                strokeWidth: 6,
+                                backgroundColor: AppColors.creamSurface,
+                                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.coral),
+                              ),
+                              Text(
+                                (regsAsync.value?.isNotEmpty == true) ? '65%' : '20%',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                  color: AppColors.inkDark,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Tiến độ học tập tuần này',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                  color: AppColors.inkDark,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${regsAsync.value?.length ?? 0} học phần đã đăng ký',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.coralLight,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.auto_stories_rounded,
+                            color: AppColors.coral,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
             const SizedBox(height: 20),
             Text(
@@ -108,18 +180,21 @@ class StudentHomeScreen extends ConsumerWidget {
                   icon: Icons.app_registration,
                   title: 'Đăng ký Mentor / Mentee',
                   subtitle: 'Chọn học phần & lịch rảnh',
+                  color: AppColors.subjectBlue,
                   onTap: () => context.push('/registrations'),
                 ),
                 _ActionCard(
                   icon: Icons.groups_outlined,
                   title: 'Phòng học & Ghép đôi',
                   subtitle: 'Tìm Mentor/Mentee, tạo & vào phòng',
+                  color: AppColors.subjectMint,
                   onTap: () => context.push('/rooms'),
                 ),
                 _ActionCard(
                   icon: Icons.person_outline,
                   title: 'Hồ sơ cá nhân',
                   subtitle: 'Cập nhật MSV, khoa, lớp',
+                  color: AppColors.subjectPurple,
                   onTap: () => context.push('/profile'),
                 ),
               ],
@@ -156,15 +231,24 @@ class StudentHomeScreen extends ConsumerWidget {
                           ),
                         );
                       }
-                      return Column(
-                        children: rooms
-                            .map(
-                              (room) => StudyRoomCard(
-                                room: room,
-                                onTap: () => context.push('/rooms/${room.id}'),
-                              ),
-                            )
-                            .toList(),
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 260,
+                          mainAxisExtent: 175,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                        ),
+                        itemCount: rooms.length,
+                        itemBuilder: (context, idx) {
+                          final room = rooms[idx];
+                          return StudyRoomCard(
+                            room: room,
+                            isGridTile: true,
+                            onTap: () => context.push('/rooms/${room.id}'),
+                          );
+                        },
                       );
                     },
                     loading: () => const Center(child: CircularProgressIndicator()),
@@ -237,6 +321,24 @@ class StudentHomeScreen extends ConsumerWidget {
           ),
         ),
       ),
+      bottomNavigationBar: PlayfulNavBar(
+        currentIndex: 0,
+        items: const [
+          PlayfulNavItem(icon: Icons.home_rounded, label: 'Trang chủ'),
+          PlayfulNavItem(icon: Icons.menu_book_rounded, label: 'Phòng học'),
+          PlayfulNavItem(icon: Icons.event_note_rounded, label: 'Đăng ký'),
+          PlayfulNavItem(icon: Icons.person_rounded, label: 'Hồ sơ'),
+        ],
+        onTap: (index) {
+          if (index == 1) {
+            context.push('/rooms');
+          } else if (index == 2) {
+            context.push('/registrations');
+          } else if (index == 3) {
+            context.push('/profile');
+          }
+        },
+      ),
     );
   }
 }
@@ -245,12 +347,14 @@ class _ActionCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final Color color;
   final VoidCallback onTap;
 
   const _ActionCard({
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.color,
     required this.onTap,
   });
 
@@ -261,13 +365,20 @@ class _ActionCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 22, color: color),
+              ),
+              const SizedBox(height: 10),
               Text(
                 title,
                 maxLines: 1,
